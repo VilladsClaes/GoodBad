@@ -81,8 +81,17 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
     await DbSeeder.SeedAsync(db);
+
     // Products found in the owner's OneNote (invoices, receipts and product pages).
-    await PurchasedProductsImport.ImportAsync(db);
+    // A failure here must never stop the site from starting.
+    try
+    {
+        await PurchasedProductsImport.ImportAsync(db);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Kunne ikke importere produkterne fra OneNote.");
+    }
     await AdminBootstrapper.EnsureAdminRoleAsync(scope.ServiceProvider, builder.Configuration);
 }
 
