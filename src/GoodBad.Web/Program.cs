@@ -81,6 +81,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
     await DbSeeder.SeedAsync(db);
+    // Products found in the owner's OneNote (invoices, receipts and product pages).
+    await PurchasedProductsImport.ImportAsync(db);
     await AdminBootstrapper.EnsureAdminRoleAsync(scope.ServiceProvider, builder.Configuration);
 }
 
