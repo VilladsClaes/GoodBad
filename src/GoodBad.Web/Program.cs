@@ -92,6 +92,17 @@ using (var scope = app.Services.CreateScope())
     {
         app.Logger.LogError(ex, "Kunne ikke importere produkterne fra OneNote.");
     }
+    // Products from the public tests of Forbrugerrådet Tænk (see
+    // tools/taenk_harvest.py). Also guarded, so an import can never stop the site.
+    try
+    {
+        await TaenkProductsImport.ImportAsync(db);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Kunne ikke importere produkterne fra Tænk.");
+    }
+
     await AdminBootstrapper.EnsureAdminRoleAsync(scope.ServiceProvider, builder.Configuration);
 }
 
