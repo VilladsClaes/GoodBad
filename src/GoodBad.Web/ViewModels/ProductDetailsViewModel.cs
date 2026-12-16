@@ -21,6 +21,9 @@ public class ProductDetailsViewModel
 
     public List<ProductList> AppearsInLists { get; set; } = new();
 
+    /// <summary>Personal wish lists (lån, prøv, ønsk, giv væk ...) that include this product.</summary>
+    public List<ProductList> AppearsInWishLists { get; set; } = new();
+
     public List<Fix> Fixes { get; set; } = new();
 
     /// <summary>Most reported defects for this product, with "det problem har jeg også" counts.</summary>

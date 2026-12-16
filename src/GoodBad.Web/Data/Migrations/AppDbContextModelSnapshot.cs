@@ -443,6 +443,9 @@ namespace GoodBad.Web.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)");
 
+                    b.Property<int>("Intent")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsEditorial")
                         .HasColumnType("tinyint(1)");
 

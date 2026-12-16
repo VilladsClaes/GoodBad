@@ -1,0 +1,130 @@
+@model ProfileViewModel
+@{
+    var displayName = string.IsNullOrWhiteSpace(Model.User.DisplayName) ? "Bruger" : Model.User.DisplayName!;
+    ViewData["Title"] = displayName;
+    var initial = displayName.Substring(0, 1).ToUpperInvariant();
+    var da = new System.Globalization.CultureInfo("da-DK");
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Forside</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@displayName</li>
+    </ol>
+</nav>
+
+<div class="profile-header card mb-4">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <div class="profile-avatar" aria-hidden="true">@initial</div>
+        <div class="flex-grow-1">
+            <h1 class="h3 mb-1">@displayName</h1>
+            <div class="small text-muted">
+                Medlem siden @Model.User.CreatedAt.ToString("MMMM yyyy", da)
+                &middot; @Model.ReviewCount anmeldelser
+                &middot; @(Model.WishLists.Count == 1 ? "1 ønskeliste" : $"{Model.WishLists.Count} ønskelister")
+            </div>
+        </div>
+        @if (Model.IsOwnProfile)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-success btn-sm" asp-controller="Lists" asp-action="Create" asp-route-intent="@ListIntent.Wish">+ Ny ønskeliste</a>
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="Lists" asp-action="Mine">Mine lister</a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h2 class="h4 mb-1">🤝 Ønskelister</h2>
+        <p class="text-muted small mb-0">Produkter, @displayName gerne vil låne, prøve, låne ud, leje ud, give væk eller ønsker sig.</p>
+    </div>
+</div>
+
+@if (Model.WishLists.Any())
+{
+    <div class="row row-cols-1 row-cols-md-2 g-3 mb-5">
+        @foreach (var list in Model.WishLists)
+        {
+            <div class="col">
+                <div class="card h-100 wish-list-card">
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge intent-badge @ListIntents.CssClass(list.Intent)">
+                                @ListIntents.Emoji(list.Intent) @ListIntents.Label(list.Intent)
+                            </span>
+                        </div>
+                        <h3 class="h5 mb-1">
+                            <a class="text-decoration-none text-dark" asp-controller="Lists" asp-action="Details" asp-route-slug="@list.Slug">@list.Name</a>
+                        </h3>
+                        @if (!string.IsNullOrEmpty(list.Description))
+                        {
+                            <p class="small text-muted mb-2">@list.Description</p>
+                        }
+                        @if (list.Items.Any())
+                        {
+                            <ul class="small list-unstyled mb-3 wish-preview">
+                                @foreach (var item in list.Items.OrderBy(i => i.SortOrder).Take(4))
+                                {
+                                    <li>
+                                        &bull; @item.Product.Name
+                                        @if (item.Product.Brand is not null)
+                                        {
+                                            <span class="text-muted">(@item.Product.Brand.Name)</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.Note))
+                                        {
+                                            <span class="text-muted">&ndash; @item.Note</span>
+                                        }
+                                    </li>
+                                }
+                                @if (list.Items.Count > 4)
+                                {
+                                    <li class="text-muted">&hellip; og @(list.Items.Count - 4) flere</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="small text-muted mb-3">Ingen produkter endnu.</p>
+                        }
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">@(list.Items.Count == 1 ? "1 produkt" : $"{list.Items.Count} produkter")</span>
+                            <a class="small" asp-controller="Lists" asp-action="Details" asp-route-slug="@list.Slug">Se listen &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="card mb-5">
+        <div class="card-body text-center py-4">
+            @if (Model.IsOwnProfile)
+            {
+                <p class="mb-2">Du har ingen ønskelister endnu.</p>
+                <p class="small text-muted mb-3">Lav fx en liste med ting, du gerne vil låne af en ven, ting du vil prøve, eller ting du ønsker dig i julegave.</p>
+                <a class="btn btn-success btn-sm" asp-controller="Lists" asp-action="Create" asp-route-intent="@ListIntent.Wish">+ Ny ønskeliste</a>
+            }
+            else
+            {
+                <p class="text-muted mb-0">@displayName har ingen ønskelister endnu.</p>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.ShoppingLists.Any())
+{
+    <h2 class="h4 mb-3">📋 Lister</h2>
+    <ul class="list-group mb-4">
+        @foreach (var list in Model.ShoppingLists)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a asp-controller="Lists" asp-action="Details" asp-route-slug="@list.Slug">@list.Name</a>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">@list.Items.Count produkter</span>
+            </li>
+        }
+    </ul>
+}

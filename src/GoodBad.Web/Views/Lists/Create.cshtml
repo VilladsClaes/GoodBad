@@ -1,19 +1,37 @@
 @model ListCreateViewModel
 @{
-    ViewData["Title"] = "Ny liste";
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Rediger liste" : "Ny liste";
     var categories = (List<Category>)ViewBag.Categories;
+    var action = isEdit ? "Edit" : "Create";
 }
-<h1 class="h2">Opret en indkøbsliste</h1>
-<p class="text-muted">Saml de produkter du vil anbefale til fx &ldquo;værkstedet&rdquo; eller &ldquo;regntøj til børn&rdquo;. Andre kan bruge listen som indkøbsliste.</p>
+<h1 class="h2">@(isEdit ? "Rediger liste" : "Opret en liste")</h1>
+<p class="text-muted">
+    Lav en almindelig liste til fællesskabet, eller en personlig ønskeliste på din profil &ndash; fx ting du vil låne, prøve,
+    låne ud, leje ud, give væk eller ønsker dig i julegave.
+</p>
 
 <div class="row">
     <div class="col-lg-7">
-        <form asp-action="Create" method="post" class="card p-4">
+        <form asp-action="@action" method="post" class="card p-4">
+            <input type="hidden" asp-for="Id" />
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="mb-3">
                 <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" placeholder="Fx Værktøj til hobbyværkstedet" />
+                <input asp-for="Name" class="form-control" placeholder="Fx Ønskeliste til jul eller Værktøj jeg kan låne ud" />
                 <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Intent" class="form-label"></label>
+                <select asp-for="Intent" class="form-select">
+                    @foreach (var intent in ListIntents.All)
+                    {
+                        <option value="@intent" selected="@(Model.Intent == intent ? "selected" : null)">@ListIntents.Emoji(intent) @ListIntents.Label(intent) &ndash; @ListIntents.Description(intent)</option>
+                    }
+                </select>
+                <div class="form-text">
+                    Ønskelister vises på din profil. Almindelige lister vises i den fælles listeoversigt under Lister.
+                </div>
             </div>
             <div class="mb-3">
                 <label asp-for="CategoryId" class="form-label"></label>
@@ -29,7 +47,13 @@
                 <label asp-for="Description" class="form-label"></label>
                 <textarea asp-for="Description" class="form-control" rows="3"></textarea>
             </div>
-            <button class="btn btn-success" type="submit">Opret liste</button>
+            <div class="d-flex gap-2">
+                <button class="btn btn-success" type="submit">@(isEdit ? "Gem ændringer" : "Opret liste")</button>
+                @if (isEdit)
+                {
+                    <a class="btn btn-outline-secondary" asp-controller="Lists" asp-action="Mine">Annuller</a>
+                }
+            </div>
         </form>
     </div>
 </div>

@@ -1,10 +1,17 @@
 @model List<ProductList>
 @{
     ViewData["Title"] = "Mine lister";
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2 mb-0">Mine lister</h1>
-    <a class="btn btn-success" asp-action="Create">+ Ny liste</a>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-0">Mine lister</h1>
+        <p class="text-muted mb-0">Dine ønskelister og almindelige lister. Ønskelister vises på din profil.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-success" asp-action="Create" asp-route-intent="@ListIntent.Wish">+ Ny ønskeliste</a>
+        <a class="btn btn-outline-success" asp-action="Create" asp-route-intent="@ListIntent.General">+ Ny liste</a>
+    </div>
 </div>
 
 @if (Model.Any())
@@ -12,14 +19,41 @@
     <ul class="list-group">
         @foreach (var list in Model)
         {
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <a asp-action="Details" asp-route-slug="@list.Slug">@list.Name</a>
-                <span class="badge bg-secondary-subtle text-secondary-emphasis">@list.Items.Count produkter</span>
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <span class="badge intent-badge @ListIntents.CssClass(list.Intent) me-1">
+                        @ListIntents.Emoji(list.Intent) @ListIntents.Label(list.Intent)
+                    </span>
+                    <a class="fw-semibold" asp-action="Details" asp-route-slug="@list.Slug">@list.Name</a>
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">@list.Items.Count produkter</span>
+                </div>
+                <div class="d-flex gap-1">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@list.Id">Rediger</a>
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Slet listen?');">
+                        <input type="hidden" name="id" value="@list.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Slet</button>
+                    </form>
+                </div>
             </li>
         }
     </ul>
 }
 else
 {
-    <p class="text-muted">Du har ingen lister endnu. Lav din første og del den med fællesskabet.</p>
+    <div class="card">
+        <div class="card-body text-center py-4">
+            <p class="mb-2">Du har ingen lister endnu.</p>
+            <p class="small text-muted mb-3">
+                Lav en ønskeliste med produkter, du gerne vil låne, prøve, låne ud, leje ud, give væk eller ønsker dig i julegave.
+            </p>
+            <a class="btn btn-success btn-sm" asp-action="Create" asp-route-intent="@ListIntent.Wish">+ Ny ønskeliste</a>
+        </div>
+    </div>
+}
+
+@if (Model.Any(l => ListIntents.IsWishIntent(l.Intent)) && !string.IsNullOrEmpty(userId))
+{
+    <p class="mt-3 small">
+        <a asp-controller="Profile" asp-action="Details" asp-route-id="@userId">Se din offentlige profil med ønskelister &rarr;</a>
+    </p>
 }

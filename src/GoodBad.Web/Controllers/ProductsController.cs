@@ -307,7 +307,13 @@ public class ProductsController : Controller
 
             AppearsInLists = await _db.ProductLists
                 .Include(l => l.Category)
-                .Where(l => !l.IsHidden && l.Items.Any(i => i.ProductId == product.Id))
+                .Where(l => !l.IsHidden && l.Intent == ListIntent.General && l.Items.Any(i => i.ProductId == product.Id))
+                .ToListAsync(),
+
+            AppearsInWishLists = await _db.ProductLists
+                .Include(l => l.Owner)
+                .Where(l => !l.IsHidden && l.Intent != ListIntent.General && l.Items.Any(i => i.ProductId == product.Id))
+                .OrderBy(l => l.Intent)
                 .ToListAsync(),
 
             Fixes = await _db.Fixes

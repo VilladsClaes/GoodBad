@@ -24,6 +24,10 @@
                     {
                         <span class="badge bg-light text-dark">Bruger</span>
                     }
+                    @if (list.Intent != ListIntent.General)
+                    {
+                        <span class="badge intent-badge @ListIntents.CssClass(list.Intent)">@ListIntents.Emoji(list.Intent) @ListIntents.Label(list.Intent)</span>
+                    }
                     @if (list.IsHidden)
                     {
                         <span class="badge bg-secondary">Skjult</span>

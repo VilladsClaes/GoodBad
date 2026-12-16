@@ -199,6 +199,9 @@ public class ListEditViewModel
     [Display(Name = "Kategori")]
     public int? CategoryId { get; set; }
 
+    [Display(Name = "Type liste")]
+    public ListIntent Intent { get; set; }
+
     [Display(Name = "Redaktionel liste (GoodBad-anbefaling)")]
     public bool IsEditorial { get; set; }
 

@@ -52,6 +52,7 @@ public class ListsController : Controller
             Slug = await UniqueSlugAsync(model.Name, null),
             Description = model.Description,
             CategoryId = model.CategoryId,
+            Intent = model.Intent,
             IsEditorial = model.IsEditorial,
             IsHidden = model.IsHidden
         };
@@ -80,6 +81,7 @@ public class ListsController : Controller
             Name = list.Name,
             Description = list.Description,
             CategoryId = list.CategoryId,
+            Intent = list.Intent,
             IsEditorial = list.IsEditorial,
             IsHidden = list.IsHidden
         });
@@ -112,6 +114,7 @@ public class ListsController : Controller
         list.Name = model.Name.Trim();
         list.Description = model.Description;
         list.CategoryId = model.CategoryId;
+        list.Intent = model.Intent;
         list.IsEditorial = model.IsEditorial;
         list.IsHidden = model.IsHidden;
 

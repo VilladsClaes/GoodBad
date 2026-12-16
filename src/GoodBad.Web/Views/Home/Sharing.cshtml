@@ -134,6 +134,17 @@
     </div>
 </div>
 
+<div class="share-band mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h2 class="h5 mb-1">🤝 Lav din egen ønskeliste</h2>
+        <p class="small mb-0">Fortæl naboer og venner, hvad du gerne vil låne, prøve, låne ud, leje ud, give væk eller ønsker dig i julegave. Ønskelisterne ligger på din profil.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-success" asp-controller="Lists" asp-action="Create" asp-route-intent="@ListIntent.Wish">+ Ny ønskeliste</a>
+        <a class="btn btn-outline-success" asp-controller="Lists" asp-action="Mine">Mine lister</a>
+    </div>
+</div>
+
 <div class="card mb-5">
     <div class="card-body">
         <h2 class="h5">Godt at vide om scoren</h2>

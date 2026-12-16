@@ -562,3 +562,45 @@ a:hover {
     flex-direction: column;
     gap: .65rem;
 }
+
+/* --- Ønskelister og profiler -------------------------------------- */
+.intent-badge {
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.intent-general { background: #eef1f4; color: #4a5560; border-color: #d8dee5; }
+.intent-wish    { background: #fdeef3; color: #9c2b55; border-color: #f5c9d8; }
+.intent-borrow  { background: #e0edff; color: #1c4e9c; border-color: #b8d2f8; }
+.intent-try     { background: #eaf5ef; color: #22663f; border-color: #bfdfcc; }
+.intent-lend    { background: #e7f6f4; color: #14645c; border-color: #b6e0da; }
+.intent-rent    { background: #fff3e0; color: #8a5300; border-color: #f3d6a4; }
+.intent-give    { background: #f0ecfb; color: #543c9e; border-color: #d5c8f1; }
+
+.profile-header {
+    background: linear-gradient(135deg, #f1f7f1 0%, #f7f9fd 100%);
+    border: 1px solid #d9e5dc;
+}
+
+.profile-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #1f6b45;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    flex: 0 0 auto;
+}
+
+.wish-list-card {
+    border: 1px solid #e3e8ee;
+    border-top: 3px solid #7aa8e8;
+}
+
+.wish-preview li {
+    margin-bottom: .15rem;
+}

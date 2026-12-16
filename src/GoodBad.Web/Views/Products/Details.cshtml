@@ -145,21 +145,30 @@
             </div>
         </div>
 
-        @if (isAuthenticated && Model.MyLists.Any())
+        @if (isAuthenticated)
         {
             <div class="card mt-3">
                 <div class="card-body">
-                    <h2 class="h6">Tilføj til liste</h2>
-                    <form asp-controller="Lists" asp-action="AddItem" method="post" class="d-flex gap-2">
-                        <input type="hidden" name="productId" value="@p.Id" />
-                        <select name="listId" class="form-select form-select-sm">
-                            @foreach (var list in Model.MyLists)
-                            {
-                                <option value="@list.Id">@list.Name</option>
-                            }
-                        </select>
-                        <button class="btn btn-sm btn-outline-primary" type="submit">Tilføj</button>
-                    </form>
+                    <h2 class="h6">Tilføj til liste eller ønskeliste</h2>
+                    @if (Model.MyLists.Any())
+                    {
+                        <form asp-controller="Lists" asp-action="AddItem" method="post" class="d-flex flex-column gap-2">
+                            <input type="hidden" name="productId" value="@p.Id" />
+                            <select name="listId" class="form-select form-select-sm" aria-label="Vælg liste">
+                                @foreach (var list in Model.MyLists)
+                                {
+                                    <option value="@list.Id">@ListIntents.Emoji(list.Intent) @list.Name (@ListIntents.Label(list.Intent))</option>
+                                }
+                            </select>
+                            <input name="note" class="form-control form-control-sm" maxlength="600" placeholder="Note (valgfrit), fx ønsker i julegave" />
+                            <button class="btn btn-sm btn-success" type="submit">Tilføj</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="small text-muted mb-2">Du har ingen lister endnu. Lav fx en ønskeliste med ting, du vil låne, prøve eller ønsker dig.</p>
+                    }
+                    <a class="small d-inline-block mt-2" asp-controller="Lists" asp-action="Create" asp-route-intent="@ListIntent.Wish">+ Ny ønskeliste</a>
                 </div>
             </div>
         }
@@ -215,6 +224,20 @@
                 {
                     <a class="badge bg-primary-subtle text-primary-emphasis text-decoration-none"
                        asp-controller="Lists" asp-action="Details" asp-route-slug="@list.Slug">@list.Name</a>
+                }
+            </div>
+        }
+
+        @if (Model.AppearsInWishLists.Any())
+        {
+            <div class="mb-3">
+                <span class="text-muted small">🤝 Står på ønskelister:</span>
+                @foreach (var list in Model.AppearsInWishLists)
+                {
+                    <a class="badge intent-badge @ListIntents.CssClass(list.Intent) text-decoration-none"
+                       asp-controller="Lists" asp-action="Details" asp-route-slug="@list.Slug">
+                        @ListIntents.Emoji(list.Intent) @ListIntents.Label(list.Intent) &middot; @(list.Owner?.DisplayName ?? "En bruger")
+                    </a>
                 }
             </div>
         }

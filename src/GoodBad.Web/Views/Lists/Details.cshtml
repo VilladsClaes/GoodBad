@@ -2,30 +2,61 @@
 @{
     ViewData["Title"] = Model.List.Name;
     var cards = Model.Products.ToDictionary(c => c.Id);
+    var ownerName = Model.List.Owner?.DisplayName ?? Model.List.Owner?.Email;
+    var isWishList = ListIntents.IsWishIntent(Model.List.Intent);
 }
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Forside</a></li>
         <li class="breadcrumb-item"><a asp-action="Index">Lister</a></li>
+        @if (isWishList && Model.List.Owner is not null)
+        {
+            <li class="breadcrumb-item">
+                <a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.List.OwnerUserId">@ownerName</a>
+            </li>
+        }
         <li class="breadcrumb-item active" aria-current="page">@Model.List.Name</li>
     </ol>
 </nav>
 
+<div class="mb-2">
+    <span class="badge intent-badge @ListIntents.CssClass(Model.List.Intent)">
+        @ListIntents.Emoji(Model.List.Intent) @ListIntents.Label(Model.List.Intent)
+    </span>
+</div>
 <h1 class="h2">@Model.List.Name</h1>
 <p class="text-muted">@Model.List.Description</p>
-<div class="mb-4">
+<div class="mb-4 d-flex flex-wrap align-items-center gap-2">
     @if (Model.List.IsEditorial)
     {
         <span class="badge bg-success-subtle text-success-emphasis">GoodBad udvalgt</span>
     }
     else if (Model.List.Owner is not null)
     {
-        <span class="badge bg-light text-muted">Lavet af @(Model.List.Owner.DisplayName ?? Model.List.Owner.Email)</span>
+        <span class="badge bg-light text-muted">
+            Lavet af
+            @if (Model.List.OwnerUserId is not null)
+            {
+                <a class="text-decoration-none" asp-controller="Profile" asp-action="Details" asp-route-id="@Model.List.OwnerUserId">@ownerName</a>
+            }
+            else
+            {
+                @ownerName
+            }
+        </span>
     }
     @if (Model.List.Category is not null)
     {
         <a class="badge bg-primary-subtle text-primary-emphasis text-decoration-none"
            asp-controller="Categories" asp-action="Details" asp-route-slug="@Model.List.Category.Slug">@Model.List.Category.Name</a>
+    }
+    @if (Model.IsOwner)
+    {
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.List.Id">Rediger liste</a>
+        <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Slet listen?');">
+            <input type="hidden" name="id" value="@Model.List.Id" />
+            <button type="submit" class="btn btn-sm btn-outline-danger">Slet liste</button>
+        </form>
     }
 </div>
 
@@ -47,17 +78,33 @@
                         <div class="small text-muted">@item.Note</div>
                     }
                 </div>
-                @if (card is not null)
-                {
-                    <span class="badge rounded-pill @card.ScoreCssClass">@card.Score.ToString("0")</span>
-                }
+                <div class="d-flex align-items-center gap-2">
+                    @if (card is not null)
+                    {
+                        <span class="badge rounded-pill @card.ScoreCssClass" title="Kvalitet">@card.Score.ToString("0")</span>
+                    }
+                    @if (Model.IsOwner)
+                    {
+                        <form asp-action="RemoveItem" method="post" class="d-inline" onsubmit="return confirm('Fjern produktet fra listen?');">
+                            <input type="hidden" name="listId" value="@Model.List.Id" />
+                            <input type="hidden" name="itemId" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Fjern</button>
+                        </form>
+                    }
+                </div>
             </li>
         }
     </ol>
 }
 else
 {
-    <p class="text-muted">Listen er tom endnu.</p>
+    <p class="text-muted">
+        Listen er tom endnu.
+        @if (Model.IsOwner)
+        {
+            <span>Find et produkt og vælg listen i boksen &ldquo;Tilføj til liste&rdquo; på produktsiden.</span>
+        }
+    </p>
 }
 
 <h2 class="h5">Produkter på listen</h2>

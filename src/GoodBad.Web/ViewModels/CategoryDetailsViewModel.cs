@@ -16,6 +16,7 @@ public class ListDetailsViewModel
     public ProductList List { get; set; } = null!;
     public List<ProductCard> Products { get; set; } = new();
     public List<ProductListItem> Items { get; set; } = new();
+    public bool IsOwner { get; set; }
 }
 
 public class BrandDetailsViewModel

@@ -26,7 +26,7 @@ public class ListsController : Controller
             .Include(l => l.Category)
             .Include(l => l.Items)
             .Include(l => l.Owner)
-            .Where(l => !l.IsHidden)
+            .Where(l => !l.IsHidden && l.Intent == ListIntent.General)
             .OrderByDescending(l => l.IsEditorial)
             .ThenBy(l => l.Name)
             .ToListAsync();
@@ -48,10 +48,12 @@ public class ListsController : Controller
         }
 
         var productIds = list.Items.Select(i => i.ProductId).ToList();
+        var userId = _userManager.GetUserId(User);
 
         var model = new ListDetailsViewModel
         {
             List = list,
+            IsOwner = userId is not null && list.OwnerUserId == userId,
             Items = list.Items.OrderBy(i => i.SortOrder).ToList(),
             Products = await _db.Products
                 .Where(p => productIds.Contains(p.Id))
@@ -63,13 +65,13 @@ public class ListsController : Controller
     }
 
     [Authorize]
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Create(ListIntent? intent = null)
     {
         ViewBag.Categories = await _db.Categories
             .Where(c => c.ParentId == null)
             .OrderBy(c => c.SortOrder)
             .ToListAsync();
-        return View(new ListCreateViewModel());
+        return View(new ListCreateViewModel { Intent = intent ?? ListIntent.General });
     }
 
     [Authorize]
@@ -89,21 +91,82 @@ public class ListsController : Controller
             Description = model.Description,
             CategoryId = model.CategoryId,
             OwnerUserId = _userManager.GetUserId(User),
+            Intent = model.Intent,
             IsEditorial = false,
             Slug = SlugHelper.Slugify(model.Name)
         };
 
-        var baseSlug = list.Slug;
-        var suffix = 2;
-        while (await _db.ProductLists.AnyAsync(l => l.Slug == list.Slug))
-        {
-            list.Slug = $"{baseSlug}-{suffix++}";
-        }
-
+        list.Slug = await UniqueSlugAsync(list.Slug);
         _db.ProductLists.Add(list);
         await _db.SaveChangesAsync();
 
         TempData["Success"] = "Listen er oprettet. Tilføj produkter fra deres produktsider.";
+        return RedirectToAction(nameof(Details), new { slug = list.Slug });
+    }
+
+    [Authorize]
+    [HttpGet("/Lists/Edit/{id:int}")]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var list = await _db.ProductLists.FirstOrDefaultAsync(l => l.Id == id);
+        if (list is null)
+        {
+            return NotFound();
+        }
+
+        if (list.OwnerUserId != _userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        ViewBag.Categories = await _db.Categories
+            .Where(c => c.ParentId == null)
+            .OrderBy(c => c.SortOrder)
+            .ToListAsync();
+        return View("Create", new ListCreateViewModel
+        {
+            Id = list.Id,
+            Name = list.Name,
+            Description = list.Description,
+            CategoryId = list.CategoryId,
+            Intent = list.Intent
+        });
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(ListCreateViewModel model)
+    {
+        var list = await _db.ProductLists.FirstOrDefaultAsync(l => l.Id == model.Id);
+        if (list is null)
+        {
+            return NotFound();
+        }
+
+        if (list.OwnerUserId != _userManager.GetUserId(User))
+        {
+            return Forbid();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Categories = await _db.Categories.Where(c => c.ParentId == null).OrderBy(c => c.SortOrder).ToListAsync();
+            return View("Create", model);
+        }
+
+        if (!string.Equals(list.Name, model.Name.Trim(), StringComparison.Ordinal))
+        {
+            list.Name = model.Name.Trim();
+            list.Slug = await UniqueSlugAsync(SlugHelper.Slugify(list.Name), list.Id);
+        }
+
+        list.Description = model.Description;
+        list.CategoryId = model.CategoryId;
+        list.Intent = model.Intent;
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = "Listen er opdateret.";
         return RedirectToAction(nameof(Details), new { slug = list.Slug });
     }
 
@@ -148,6 +211,57 @@ public class ListsController : Controller
     }
 
     [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveItem(int listId, int itemId)
+    {
+        var userId = _userManager.GetUserId(User);
+        var list = await _db.ProductLists.FirstOrDefaultAsync(l => l.Id == listId);
+        if (list is null)
+        {
+            return NotFound();
+        }
+
+        if (list.OwnerUserId != userId)
+        {
+            return Forbid();
+        }
+
+        var item = await _db.ProductListItems.FirstOrDefaultAsync(i => i.Id == itemId && i.ProductListId == listId);
+        if (item is not null)
+        {
+            _db.ProductListItems.Remove(item);
+            await _db.SaveChangesAsync();
+            TempData["Success"] = "Produktet er fjernet fra listen.";
+        }
+
+        return RedirectToAction(nameof(Details), new { slug = list.Slug });
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var userId = _userManager.GetUserId(User);
+        var list = await _db.ProductLists.FirstOrDefaultAsync(l => l.Id == id);
+        if (list is null)
+        {
+            return NotFound();
+        }
+
+        if (list.OwnerUserId != userId)
+        {
+            return Forbid();
+        }
+
+        _db.ProductLists.Remove(list);
+        await _db.SaveChangesAsync();
+        TempData["Success"] = "Listen er slettet.";
+        return RedirectToAction(nameof(Mine));
+    }
+
+    [Authorize]
     public async Task<IActionResult> Mine()
     {
         var userId = _userManager.GetUserId(User);
@@ -155,8 +269,31 @@ public class ListsController : Controller
             .Include(l => l.Category)
             .Include(l => l.Items)
             .Where(l => l.OwnerUserId == userId)
-            .OrderBy(l => l.Name)
+            .OrderBy(l => l.Intent)
+            .ThenBy(l => l.Name)
             .ToListAsync();
         return View(lists);
+    }
+
+    private async Task<string> UniqueSlugAsync(string baseSlug, int? ignoreId = null)
+    {
+        var slug = baseSlug;
+        var suffix = 2;
+
+        while (true)
+        {
+            var query = _db.ProductLists.Where(l => l.Slug == slug);
+            if (ignoreId.HasValue)
+            {
+                query = query.Where(l => l.Id != ignoreId.Value);
+            }
+
+            if (!await query.AnyAsync())
+            {
+                return slug;
+            }
+
+            slug = $"{baseSlug}-{suffix++}";
+        }
     }
 }

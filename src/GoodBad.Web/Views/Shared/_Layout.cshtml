@@ -3,6 +3,7 @@
     var displayName = User.Identity?.IsAuthenticated == true
         ? (User.FindFirst("DisplayName")?.Value ?? User.Identity!.Name)
         : null;
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
     var siteTitle = await SettingsService.GetAsync(GoodBad.Web.Services.SettingKeys.SiteTitle) ?? "GoodBad";
     var isAdmin = User.IsInRole(GoodBad.Web.Services.Roles.Admin);
 }
@@ -48,7 +49,14 @@
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Create">+ Produkt</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Lists" asp-action="Mine">Mine lister</a></li>
+                        @if (!string.IsNullOrEmpty(userId))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Profile" asp-action="Details" asp-route-id="@userId">Min profil</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Lists" asp-action="Mine">Mine lister</a></li>
+                        }
                         <li class="nav-item">
                             <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-link nav-link">Log ud</button>

@@ -26,6 +26,15 @@
                 </select>
             </div>
             <div class="mb-3">
+                <label asp-for="Intent" class="form-label"></label>
+                <select asp-for="Intent" class="form-select">
+                    @foreach (var intent in ListIntents.All)
+                    {
+                        <option value="@intent">@ListIntents.Emoji(intent) @ListIntents.Label(intent)</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
                 <label asp-for="Description" class="form-label"></label>
                 <textarea asp-for="Description" class="form-control" rows="4"></textarea>
             </div>
