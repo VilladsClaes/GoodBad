@@ -10,6 +10,19 @@ public enum Verdict
     Good = 1
 }
 
+/// <summary>How often the reviewer uses the product. Feeds the sharing-economy score.</summary>
+public enum UsageFrequency
+{
+    [Display(Name = "Sjældnere end månedligt")]
+    Rarely = 0,
+    [Display(Name = "Månedligt")]
+    Monthly = 1,
+    [Display(Name = "Ugentligt")]
+    Weekly = 2,
+    [Display(Name = "Dagligt")]
+    Daily = 3
+}
+
 /// <summary>
 /// A review of one product. The verdict is the one-tap "like / dislike";
 /// the body plus aspects explain *why*.
@@ -36,6 +49,9 @@ public class Review
     /// <summary>How long the product has been in use, e.g. "6 måneder".</summary>
     [MaxLength(120)]
     public string? OwnershipDuration { get; set; }
+
+    /// <summary>How often the reviewer uses the product (optional).</summary>
+    public UsageFrequency? UsageFrequency { get; set; }
 
     /// <summary>
     /// Photo of the product taken by the reviewer. Either a path to a file

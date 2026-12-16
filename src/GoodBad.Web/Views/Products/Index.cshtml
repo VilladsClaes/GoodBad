@@ -15,6 +15,7 @@
         if (Model.MinPrice.HasValue) route["minPrice"] = Model.MinPrice.Value.ToString(CultureInfo.InvariantCulture);
         if (Model.MaxPrice.HasValue) route["maxPrice"] = Model.MaxPrice.Value.ToString(CultureInfo.InvariantCulture);
         if (Model.RatedOnly) route["rated"] = "1";
+        if (!string.IsNullOrEmpty(Model.Sharing)) route["sharing"] = Model.Sharing!;
         if (!string.IsNullOrEmpty(Model.Sort)) route["sort"] = Model.Sort!;
         if (!string.IsNullOrEmpty(viewMode)) route["view"] = viewMode;
         if (page.HasValue && page.Value > 1) route["page"] = page.Value.ToString();
@@ -82,6 +83,7 @@
             <label class="form-label small text-muted mb-1" for="filter-sort">Sortér efter</label>
             <select class="form-select" id="filter-sort" name="sort">
                 <option value="sustainability" selected="@(activeSort == "sustainability" ? "selected" : null)">Bæredygtighed</option>
+                <option value="sharing" selected="@(activeSort == "sharing" ? "selected" : null)">Delbarhed</option>
                 <option value="popular" selected="@(activeSort == "popular" ? "selected" : null)">Popularitet</option>
                 <option value="quality" selected="@(activeSort == "quality" ? "selected" : null)">Kvalitet</option>
                 <option value="recommended" selected="@(activeSort == "recommended" ? "selected" : null)">GoodBad anbefaler</option>
@@ -100,6 +102,11 @@
                        checked="@(Model.RatedOnly ? "checked" : null)" />
                 <label class="form-check-label small" for="filter-rated">Kun produkter med anmeldelser</label>
             </div>
+            <select class="form-select form-select-sm w-auto" name="sharing" aria-label="Filtrér efter delbarhed">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Sharing) ? "selected" : null)">Delbarhed: alle</option>
+                <option value="borrow" selected="@(Model.Sharing == "borrow" ? "selected" : null)">🤝 Lån den først</option>
+                <option value="maybe" selected="@(Model.Sharing == "maybe" ? "selected" : null)">🤝 Kan deles</option>
+            </select>
             <button class="btn btn-primary btn-sm" type="submit">Vis</button>
             <a class="btn btn-link btn-sm text-muted" asp-action="Index">Nulstil</a>
         </div>
@@ -118,7 +125,7 @@
             <span>&middot; side @Model.Page af @Model.TotalPages</span>
         }
     </p>
-    <p class="small text-muted mb-0">🌿 Bæredygtighed = kvalitet + holdbarhed, reparation og miljø fra anmeldelserne.</p>
+    <p class="small text-muted mb-0">🌿 Bæredygtighed = kvalitet + holdbarhed og reparation &middot; 🤝 Delbarhed = bedst at låne eller eje selv.</p>
 </div>
 
 @if (isChart)
@@ -130,7 +137,7 @@
                     <div>
                         <h2 class="h5 mb-0" id="quad-title">Bæredygtighed mod popularitet</h2>
                         <p class="small text-muted mb-0">
-                            Hver prik er et produkt. Højere op = mere bæredygtigt (holdbarhed og reparerbarhed). Længere til højre = mere populært.
+                            Hver prik er et produkt. Vælg selv akserne: bæredygtighed, kvalitet, delbarhed, pris eller popularitet.
                         </p>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2 small">
@@ -139,6 +146,7 @@
                             <select id="quad-x" class="form-select form-select-sm" aria-label="Vælg akse vandret">
                                 <option value="popularity">Popularitet</option>
                                 <option value="price">Pris</option>
+                                <option value="sharing">Delbarhed</option>
                             </select>
                         </label>
                         <label class="d-flex align-items-center gap-1 mb-0">
@@ -146,6 +154,7 @@
                             <select id="quad-y" class="form-select form-select-sm" aria-label="Vælg akse lodret">
                                 <option value="sustainability" selected>Bæredygtighed</option>
                                 <option value="quality">Kvalitet</option>
+                                <option value="sharing">Delbarhed</option>
                                 <option value="price">Pris</option>
                             </select>
                         </label>
@@ -214,6 +223,8 @@
                                         <span>@point.ReviewCount @(point.ReviewCount == 1 ? "anmeldelse" : "anmeldelser")</span>
                                         <span>&middot;</span>
                                         <span>Kvalitet @point.Score.ToString("0")</span>
+                                        <span>&middot;</span>
+                                        <span class="badge rounded-pill @point.SharingCssClass" title="Delbarhed">🤝 @point.SharingLabel</span>
                                         @if (point.IsRecommended)
                                         {
                                             <span class="badge bg-success-subtle text-success-emphasis ms-1">Anbefalet</span>

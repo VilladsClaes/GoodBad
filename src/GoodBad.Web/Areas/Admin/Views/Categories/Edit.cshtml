@@ -34,6 +34,12 @@
         </div>
     </div>
     <div class="mb-3">
+        <label asp-for="Shareability" class="form-label"></label>
+        <input asp-for="Shareability" type="number" min="0" max="100" class="form-control" />
+        <div class="form-text">Bruges til deleøkonomi-scoren: høj værdi betyder, at produkter i kategorien typisk bruges sjældent og er gode at låne.</div>
+        <span asp-validation-for="Shareability" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
         <label asp-for="Description" class="form-label"></label>
         <textarea asp-for="Description" class="form-control" rows="3"></textarea>
     </div>

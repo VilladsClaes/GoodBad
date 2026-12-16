@@ -63,6 +63,7 @@ public class ReviewsController : Controller
             Title = model.Title.Trim(),
             Body = model.Body.Trim(),
             OwnershipDuration = model.OwnershipDuration,
+            UsageFrequency = model.UsageFrequency,
             ImageUrl = uploadedImage ?? Truncate(model.ImageUrl, 600)
         };
 

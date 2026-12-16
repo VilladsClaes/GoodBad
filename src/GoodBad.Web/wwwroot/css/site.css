@@ -498,3 +498,67 @@ a:hover {
 .sustain-list li {
     margin-bottom: .25rem;
 }
+
+/* --- Deleøkonomi / delbarhed ------------------------------------- */
+.badge.share-borrow { background: #e0edff; color: #1c4e9c; border: 1px solid #b8d2f8; }
+.badge.share-maybe  { background: #eef3e2; color: #54681f; border: 1px solid #d3e0b0; }
+.badge.share-own    { background: #f1f0ec; color: #5c5b55; border: 1px solid #ddd9cf; }
+
+.share-card {
+    border: 1px solid #d3dff0;
+    background: #f7f9fd;
+}
+
+.share-score {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1c4e9c;
+    line-height: 1;
+}
+
+.share-bar {
+    height: 8px;
+    background: #e3e9f1;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.share-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #8bb4ef, #1c4e9c);
+    border-radius: 999px;
+}
+
+.share-band {
+    background: linear-gradient(135deg, #eef4fc 0%, #f7faf0 100%);
+    border: 1px solid #d5e1f2;
+    border-radius: 1rem;
+    padding: 1.75rem;
+}
+
+.share-hero {
+    background: linear-gradient(135deg, #eaf2fc 0%, #f7faf0 100%);
+    border: 1px solid #d2e0f2;
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+.share-eyebrow {
+    color: #1c4e9c;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: .78rem;
+    margin-bottom: .35rem;
+}
+
+.share-mini {
+    background: rgba(255, 255, 255, .82);
+    border: 1px solid #d5e1f2;
+    border-radius: .75rem;
+    padding: .9rem;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+}

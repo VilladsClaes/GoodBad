@@ -26,7 +26,12 @@ public record ProductCard(
     int Popularity,
     int SustainabilityPraiseCount,
     int SustainabilityProblemCount,
-    int FixCount)
+    int FixCount,
+    int CategoryShareability,
+    int UsageRarelyCount,
+    int UsageMonthlyCount,
+    int UsageWeeklyCount,
+    int UsageDailyCount)
 {
     /// <summary>
     /// Bayesian ("true") score from 0-100. A product with a few good reviews is
@@ -48,6 +53,17 @@ public record ProductCard(
     public string SustainabilityLabel => SustainabilityScoring.Label(SustainabilityScore);
 
     public string SustainabilityCssClass => SustainabilityScoring.CssClass(SustainabilityScore);
+
+    /// <summary>
+    /// Deleøkonomi-parameteren (0-100): hvor dumt er det at eje produktet selv?
+    /// Høj score = lån det af en ven; lav score = køb det selv.
+    /// </summary>
+    public double ShareScore => SharingScoring.Score(
+        CategoryShareability, PriceDkk, UsageRarelyCount, UsageMonthlyCount, UsageWeeklyCount, UsageDailyCount);
+
+    public string SharingLabel => SharingScoring.Label(ShareScore);
+
+    public string SharingCssClass => SharingScoring.CssClass(ShareScore);
 
     public int BadPercent => ReviewCount == 0 ? 0 : (int)Math.Round(100.0 * BadCount / ReviewCount);
 
@@ -77,6 +93,7 @@ public record QuadrantPoint(
     decimal? PriceDkk,
     double Score,
     double SustainabilityScore,
+    double ShareScore,
     int Popularity,
     int ReviewCount,
     bool IsRecommended,
@@ -91,4 +108,8 @@ public record QuadrantPoint(
     public string SustainabilityLabel => SustainabilityScoring.Label(SustainabilityScore);
 
     public string SustainabilityCssClass => SustainabilityScoring.CssClass(SustainabilityScore);
+
+    public string SharingLabel => SharingScoring.Label(ShareScore);
+
+    public string SharingCssClass => SharingScoring.CssClass(ShareScore);
 }

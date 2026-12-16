@@ -54,7 +54,8 @@ public static class DbSeeder
                 Slug = SlugHelper.Slugify(def.Name),
                 Description = def.Description,
                 Icon = def.Icon,
-                SortOrder = sort++
+                SortOrder = sort++,
+                Shareability = SharingScoring.BaseForCategory(def.Name)
             };
             db.Categories.Add(category);
 
@@ -64,7 +65,8 @@ public static class DbSeeder
                 {
                     Name = childName,
                     Slug = SlugHelper.Slugify(childName),
-                    Parent = category
+                    Parent = category,
+                    Shareability = SharingScoring.BaseForCategory(childName, def.Name)
                 };
                 db.Categories.Add(child);
             }

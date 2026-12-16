@@ -36,6 +36,8 @@ public class ProductBrowseViewModel
     public decimal? MinPrice { get; set; }
     public decimal? MaxPrice { get; set; }
     public bool RatedOnly { get; set; }
+    /// <summary>"borrow" (lån den først), "maybe" (kan deles) or empty.</summary>
+    public string? Sharing { get; set; }
     public string? Sort { get; set; }
     /// <summary>"kort" (quadrant chart) or "liste" (product cards).</summary>
     public string ViewMode { get; set; } = "kort";

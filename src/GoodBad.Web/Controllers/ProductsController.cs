@@ -24,11 +24,12 @@ public class ProductsController : Controller
 
     public async Task<IActionResult> Index(
         string? q, int? categoryId, int? brandId, decimal? minPrice, decimal? maxPrice,
-        string? rated, string? sort, string? view, int page = 1)
+        string? rated, string? sharing, string? sort, string? view, int page = 1)
     {
         const int pageSize = 48;
         const int chartLimit = 300;
         var ratedOnly = rated == "1" || string.Equals(rated, "true", StringComparison.OrdinalIgnoreCase);
+        var sharingFilter = sharing is "borrow" or "maybe" ? sharing : null;
         var requestedView = string.IsNullOrEmpty(view)
             ? (!string.IsNullOrWhiteSpace(q) ? "liste" : "kort")
             : view;
@@ -77,6 +78,8 @@ public class ProductsController : Controller
             query = query.Where(p => p.Reviews.Any(r => !r.IsHidden));
         }
 
+        query = FilterSharing(query, sharingFilter);
+
         var totalCount = await query.CountAsync();
         var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
         page = Math.Clamp(page, 1, totalPages);
@@ -100,13 +103,14 @@ public class ProductsController : Controller
             Products = products,
             ChartPoints = chartCards.Select(c => new QuadrantPoint(
                 c.Id, c.Name, c.Slug, c.BrandName, c.CategoryName, c.PriceDkk,
-                c.Score, c.SustainabilityScore ?? 0, c.Popularity, c.ReviewCount, c.IsRecommended, c.ImageUrl)).ToList(),
+                c.Score, c.SustainabilityScore ?? 0, c.ShareScore, c.Popularity, c.ReviewCount, c.IsRecommended, c.ImageUrl)).ToList(),
             Query = q,
             CategoryId = categoryId,
             BrandId = brandId,
             MinPrice = minPrice,
             MaxPrice = maxPrice,
             RatedOnly = ratedOnly,
+            Sharing = sharingFilter,
             Sort = sort,
             ViewMode = viewMode,
             Page = page,
@@ -156,6 +160,7 @@ public class ProductsController : Controller
             .ThenBy(p => p.Name),
         "name" => query.OrderBy(p => p.Name),
         "newest" => query.OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Name),
+        "sharing" => SharingSort(query),
         "popular" => query
             .OrderByDescending(p => p.Reviews.Count(r => !r.IsHidden)
                 + p.Reviews.SelectMany(r => r.Votes).Count()
@@ -177,6 +182,66 @@ public class ProductsController : Controller
                 .Count(ra => ra.Aspect.Dimension != AspectDimension.None && ra.Aspect.Kind == AspectKind.Problem))
         .ThenByDescending(p => p.Reviews.Count(r => !r.IsHidden))
         .ThenBy(p => p.Name);
+
+    // Same formula as SharingScoring.Score, written out so MySQL can sort and filter on it.
+    private static IOrderedQueryable<Product> SharingSort(IQueryable<Product> query) => query
+        .OrderByDescending(p =>
+            p.Category.Shareability
+            + (p.PriceDkk >= 1500m ? 30 : p.PriceDkk >= 700m ? 22 : p.PriceDkk >= 300m ? 14 : p.PriceDkk >= 100m ? 6 : 0)
+            + (p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Rarely) * 18.0
+                + p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Monthly) * 8.0
+                - p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Weekly) * 6.0
+                - p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Daily) * 12.0)
+            / (p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency != null) == 0
+                ? 1.0
+                : p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency != null)))
+        .ThenByDescending(p => p.PriceDkk ?? 0)
+        .ThenBy(p => p.Name);
+
+    private static IQueryable<Product> FilterSharing(IQueryable<Product> query, string? sharing)
+    {
+        if (sharing == "borrow")
+        {
+            return query.Where(p =>
+                p.Category.Shareability
+                + (p.PriceDkk >= 1500m ? 30 : p.PriceDkk >= 700m ? 22 : p.PriceDkk >= 300m ? 14 : p.PriceDkk >= 100m ? 6 : 0)
+                + (p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Rarely) * 18.0
+                    + p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Monthly) * 8.0
+                    - p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Weekly) * 6.0
+                    - p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Daily) * 12.0)
+                / (p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency != null) == 0
+                    ? 1.0
+                    : p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency != null))
+                >= 65);
+        }
+
+        if (sharing == "maybe")
+        {
+            return query.Where(p =>
+                p.Category.Shareability
+                + (p.PriceDkk >= 1500m ? 30 : p.PriceDkk >= 700m ? 22 : p.PriceDkk >= 300m ? 14 : p.PriceDkk >= 100m ? 6 : 0)
+                + (p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Rarely) * 18.0
+                    + p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Monthly) * 8.0
+                    - p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Weekly) * 6.0
+                    - p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Daily) * 12.0)
+                / (p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency != null) == 0
+                    ? 1.0
+                    : p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency != null))
+                >= 40
+                && p.Category.Shareability
+                + (p.PriceDkk >= 1500m ? 30 : p.PriceDkk >= 700m ? 22 : p.PriceDkk >= 300m ? 14 : p.PriceDkk >= 100m ? 6 : 0)
+                + (p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Rarely) * 18.0
+                    + p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Monthly) * 8.0
+                    - p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Weekly) * 6.0
+                    - p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Daily) * 12.0)
+                / (p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency != null) == 0
+                    ? 1.0
+                    : p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency != null))
+                < 65);
+        }
+
+        return query;
+    }
 
     public async Task<IActionResult> Details(string slug)
     {
@@ -271,6 +336,14 @@ public class ProductsController : Controller
             PraiseOf(AspectDimension.Repair), ProblemOf(AspectDimension.Repair),
             PraiseOf(AspectDimension.Environment), ProblemOf(AspectDimension.Environment),
             product.Fixes.Count(f => !f.IsHidden));
+
+        model.Sharing = new SharingBreakdown(
+            product.Category.Shareability,
+            product.PriceDkk,
+            visibleReviews.Count(r => r.UsageFrequency == UsageFrequency.Rarely),
+            visibleReviews.Count(r => r.UsageFrequency == UsageFrequency.Monthly),
+            visibleReviews.Count(r => r.UsageFrequency == UsageFrequency.Weekly),
+            visibleReviews.Count(r => r.UsageFrequency == UsageFrequency.Daily));
 
         var aspects = await _db.Aspects
             .Include(a => a.Categories)

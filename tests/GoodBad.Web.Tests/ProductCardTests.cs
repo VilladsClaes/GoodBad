@@ -7,9 +7,11 @@ public class ProductCardTests
 {
     private static ProductCard Card(
         int good, int bad, decimal? price = null,
-        int sustainPraise = 0, int sustainProblem = 0, int fixes = 0) => new(
+        int sustainPraise = 0, int sustainProblem = 0, int fixes = 0,
+        int shareBase = 30, int rarely = 0, int monthly = 0, int weekly = 0, int daily = 0) => new(
         1, "Test", "test", null, null, null, null, null, "Kategori", "kategori",
-        false, good + bad, good, bad, price, good + bad, sustainPraise, sustainProblem, fixes);
+        false, good + bad, good, bad, price, good + bad, sustainPraise, sustainProblem, fixes,
+        shareBase, rarely, monthly, weekly, daily);
 
     [Fact]
     public void A_product_without_reviews_has_no_score()
@@ -53,5 +55,33 @@ public class ProductCardTests
     {
         Assert.Equal(100, Card(10, 0, sustainPraise: 20).SustainabilityScore);
         Assert.Equal(0, Card(10, 0, sustainProblem: 20).SustainabilityScore);
+    }
+
+    [Fact]
+    public void An_expensive_rarely_used_tool_should_be_borrowed()
+    {
+        // Værktøj base 72 + price 1299 kr (22) = 94.
+        var drill = Card(0, 0, price: 1299m, shareBase: 72);
+        Assert.Equal(94, drill.ShareScore);
+        Assert.Equal("Lån den først", drill.SharingLabel);
+    }
+
+    [Fact]
+    public void A_cheap_personal_item_should_be_owned()
+    {
+        var socks = Card(0, 0, price: 49m, shareBase: 12);
+        Assert.Equal("Køb selv", socks.SharingLabel);
+    }
+
+    [Fact]
+    public void Reported_daily_use_lowers_the_sharing_score()
+    {
+        var rare = Card(0, 0, price: 500m, shareBase: 50, rarely: 1);   // 50 + 14 + 18 = 82
+        var daily = Card(0, 0, price: 500m, shareBase: 50, daily: 1);   // 50 + 14 - 12 = 52
+
+        Assert.Equal(82, rare.ShareScore);
+        Assert.Equal(52, daily.ShareScore);
+        Assert.Equal("Lån den først", rare.SharingLabel);
+        Assert.Equal("Kan deles", daily.SharingLabel);
     }
 }

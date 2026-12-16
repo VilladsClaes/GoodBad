@@ -74,6 +74,8 @@ public class HomeController : Controller
 
     public IActionResult Sustainability() => View();
 
+    public IActionResult Sharing() => View();
+
     public IActionResult Privacy() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

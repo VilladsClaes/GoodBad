@@ -71,6 +71,40 @@
     </p>
 </section>
 
+<section class="share-band mb-5" id="deleoekonomi">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <div class="share-eyebrow">🤝 Deleøkonomi</div>
+            <h2 class="h3 mb-2">Lån det, hvis du sjældent bruger det.</h2>
+            <p class="mb-3">
+                Nogle ting er dumme at eje selv. En boremaskine, en plæneklipper eller en bageform står stille det meste af året.
+                GoodBad vurderer hvert produkt: <strong>Køb selv</strong>, <strong>Kan deles</strong> eller <strong>Lån den først</strong> &ndash;
+                ud fra hvor ofte produktet typisk bruges, hvad det koster, og hvor ofte anmelderne bruger det.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-success" asp-controller="Products" asp-action="Index" asp-route-sort="sharing" asp-route-sharing="borrow">Se hvad du bør låne</a>
+                <a class="btn btn-outline-success" asp-controller="Home" asp-action="Sharing">Sådan virker delbarhed</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="share-mini">
+                <div class="d-flex align-items-start gap-2">
+                    <span class="badge rounded-pill share-borrow">🤝 Lån den først</span>
+                    <span class="small text-muted">Sjældent brugt og dyrt nok til at dele.</span>
+                </div>
+                <div class="d-flex align-items-start gap-2">
+                    <span class="badge rounded-pill share-maybe">🤝 Kan deles</span>
+                    <span class="small text-muted">God kandidat til en deleordning med venner eller naboer.</span>
+                </div>
+                <div class="d-flex align-items-start gap-2">
+                    <span class="badge rounded-pill share-own">🏠 Køb selv</span>
+                    <span class="small text-muted">Bruges ofte, er personligt eller koster for lidt at dele.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section class="mb-5">
     <div class="d-flex justify-content-between align-items-end mb-3">
         <div>

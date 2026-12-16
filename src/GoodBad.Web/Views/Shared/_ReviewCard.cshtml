@@ -18,6 +18,10 @@
                 {
                     <span>&middot; brugt i @Model.OwnershipDuration</span>
                 }
+                @if (Model.UsageFrequency is UsageFrequency usage)
+                {
+                    <span>&middot; @(usage switch { UsageFrequency.Rarely => "bruges sjældent", UsageFrequency.Monthly => "bruges månedligt", UsageFrequency.Weekly => "bruges ugentligt", _ => "bruges dagligt" })</span>
+                }
                 <div>@Model.CreatedAt.ToLocalTime().ToString("d. MMM yyyy")</div>
             </div>
         </div>

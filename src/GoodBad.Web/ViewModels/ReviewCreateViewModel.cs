@@ -26,6 +26,9 @@ public class ReviewCreateViewModel
     [Display(Name = "Hvor længe har du haft produktet?")]
     public string? OwnershipDuration { get; set; }
 
+    [Display(Name = "Hvor ofte bruger du produktet?")]
+    public UsageFrequency? UsageFrequency { get; set; }
+
     /// <summary>Photo uploaded from the camera, camera roll or Google Photos.</summary>
     [Display(Name = "Billede af produktet")]
     public IFormFile? ImageFile { get; set; }

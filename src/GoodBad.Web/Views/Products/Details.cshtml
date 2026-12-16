@@ -114,6 +114,37 @@
             </div>
         </div>
 
+        <div class="card mt-3 share-card">
+            <div class="card-body">
+                <h2 class="h6 mb-1">🤝 Bør du eje det selv?</h2>
+                <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
+                    <span class="share-score">@Model.Sharing.Score.ToString("0")</span>
+                    <span class="small text-muted">/ 100</span>
+                    <span class="badge rounded-pill @Model.Sharing.CssClass">@Model.Sharing.Label</span>
+                </div>
+                <div class="share-bar mb-3">
+                    <span style="width:@(Model.Sharing.Score.ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                </div>
+                <p class="small mb-2">@Model.Sharing.Advice</p>
+                <ul class="list-unstyled small mb-2">
+                    <li class="d-flex justify-content-between">
+                        <span>Kategori (@p.Category.Name)</span>
+                        <span class="text-muted">@Model.Sharing.CategoryShareability</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <span>Prisbonus</span>
+                        <span class="text-muted">+@Model.Sharing.PriceBonus</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <span>Brugsfrekvens fra anmeldelser</span>
+                        <span class="text-muted">@(Model.Sharing.UsageReviews == 0 ? "ikke angivet" : $"{Model.Sharing.UsageReviews} svar")</span>
+                    </li>
+                </ul>
+                <p class="small text-muted mb-1">Højere score = sjældnere brugt og dyrere, altså bedre at låne. Lavere = noget du bruger ofte, eller som er personligt.</p>
+                <a class="small" asp-controller="Home" asp-action="Sharing">Sådan vurderer vi delbarhed</a>
+            </div>
+        </div>
+
         @if (isAuthenticated && Model.MyLists.Any())
         {
             <div class="card mt-3">
@@ -459,6 +490,18 @@ else
         <div class="mb-3">
             <label class="form-label fw-semibold" for="review-duration">Hvor længe har du haft produktet?</label>
             <input class="form-control" id="review-duration" name="OwnershipDuration" maxlength="120" placeholder="Fx 3 måneder" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="review-usage">Hvor ofte bruger du produktet?</label>
+            <select class="form-select" id="review-usage" name="UsageFrequency">
+                <option value="">Ved ikke / vil ikke svare</option>
+                <option value="Rarely">Sjældnere end månedligt &ndash; godt at låne ud</option>
+                <option value="Monthly">Månedligt</option>
+                <option value="Weekly">Ugentligt</option>
+                <option value="Daily">Dagligt</option>
+            </select>
+            <div class="form-text">Bruges til at vurdere, om produktet er bedst at eje selv eller at låne af en ven.</div>
         </div>
 
         <div class="mb-3">

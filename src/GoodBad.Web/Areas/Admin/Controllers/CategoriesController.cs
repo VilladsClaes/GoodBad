@@ -60,7 +60,8 @@ public class CategoriesController : Controller
             Description = model.Description,
             Icon = model.Icon,
             ParentId = model.ParentId,
-            SortOrder = model.SortOrder
+            SortOrder = model.SortOrder,
+            Shareability = model.Shareability
         };
 
         _db.Categories.Add(category);
@@ -85,7 +86,8 @@ public class CategoriesController : Controller
             Description = category.Description,
             Icon = category.Icon,
             ParentId = category.ParentId,
-            SortOrder = category.SortOrder
+            SortOrder = category.SortOrder,
+            Shareability = category.Shareability
         });
     }
 
@@ -120,6 +122,7 @@ public class CategoriesController : Controller
         category.Icon = model.Icon;
         category.ParentId = model.ParentId;
         category.SortOrder = model.SortOrder;
+        category.Shareability = model.Shareability;
 
         await _db.SaveChangesAsync();
         TempData["Success"] = "Kategorien er opdateret.";

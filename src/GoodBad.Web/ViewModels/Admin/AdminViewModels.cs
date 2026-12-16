@@ -47,6 +47,10 @@ public class CategoryEditViewModel
 
     [Display(Name = "Sortering")]
     public int SortOrder { get; set; }
+
+    [Range(0, 100)]
+    [Display(Name = "Delbarhed (0-100, høj = bruges sjældent)")]
+    public int Shareability { get; set; } = 35;
 }
 
 public class AspectEditViewModel

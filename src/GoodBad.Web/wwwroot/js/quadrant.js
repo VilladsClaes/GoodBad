@@ -25,6 +25,15 @@
             fixed: [0, 100],
             format: function (v) { return Math.round(v).toString(); }
         },
+        sharing: {
+            label: 'Delbarhed (lån først → køb selv)',
+            short: 'Delbarhed',
+            low: 'Køb selv',
+            high: 'Lån den først',
+            get: function (p) { return p.shareScore; },
+            fixed: [0, 100],
+            format: function (v) { return Math.round(v).toString(); }
+        },
         quality: {
             label: 'Kvalitet',
             short: 'Kvalitet',
@@ -257,6 +266,7 @@
         html += '<div class="mt-1 small"><strong>Bæredygtighed:</strong> ' + Math.round(sustainabilityOf(p)) + ' / 100</div>';
         html += '<div class="small"><strong>Kvalitet:</strong> ' + Math.round(p.score) + ' / 100</div>';
         html += '<div class="small"><strong>Popularitet:</strong> ' + Math.round(p.popularity) + ' point</div>';
+        html += '<div class="small"><strong>Delbarhed:</strong> ' + Math.round(p.shareScore || 0) + ' / 100 – ' + escapeHtml(p.sharingLabel || '') + '</div>';
         if (p.priceText) html += '<div class="small"><strong>Pris:</strong> ' + escapeHtml(p.priceText) + '</div>';
         html += '<div class="small text-muted">' + (p.reviewCount === 1 ? '1 anmeldelse' : p.reviewCount + ' anmeldelser') + '</div>';
         if (p.isRecommended) html += '<div class="small mt-1"><span class="badge bg-success-subtle text-success-emphasis">GoodBad anbefaler</span></div>';

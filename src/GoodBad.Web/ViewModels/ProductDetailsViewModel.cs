@@ -46,6 +46,9 @@ public class ProductDetailsViewModel
 
     /// <summary>Holdbarhed, reparerbarhed og miljø talt fra anmeldelserne.</summary>
     public SustainabilityBreakdown Sustainability { get; set; } = new(false, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    /// <summary>Deleøkonomi: bør produktet ejes selv, eller kan det lånes?</summary>
+    public SharingBreakdown Sharing { get; set; } = new(35, null, 0, 0, 0, 0);
 }
 
 public record AspectTally(Aspect Aspect, int ReviewAspectCount, int AgreeCount);
@@ -68,4 +71,22 @@ public record SustainabilityBreakdown(
     public double? Score => SustainabilityScoring.Apply(QualityScore, HasReviews, TotalPraise, TotalProblem);
     public string Label => SustainabilityScoring.Label(Score);
     public string CssClass => SustainabilityScoring.CssClass(Score);
+}
+
+/// <summary>The sharing-economy parameter split into its inputs.</summary>
+public record SharingBreakdown(
+    int CategoryShareability,
+    decimal? PriceDkk,
+    int RarelyCount,
+    int MonthlyCount,
+    int WeeklyCount,
+    int DailyCount)
+{
+    public double Score => SharingScoring.Score(
+        CategoryShareability, PriceDkk, RarelyCount, MonthlyCount, WeeklyCount, DailyCount);
+    public string Label => SharingScoring.Label(Score);
+    public string CssClass => SharingScoring.CssClass(Score);
+    public string Advice => SharingScoring.Advice(Score);
+    public int PriceBonus => SharingScoring.PriceBonus(PriceDkk);
+    public int UsageReviews => RarelyCount + MonthlyCount + WeeklyCount + DailyCount;
 }

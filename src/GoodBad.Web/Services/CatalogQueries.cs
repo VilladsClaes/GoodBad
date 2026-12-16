@@ -30,5 +30,10 @@ public static class CatalogQueries
                 .Count(ra => ra.Aspect.Dimension != AspectDimension.None && ra.Aspect.Kind == AspectKind.Praise),
             p.Reviews.Where(r => !r.IsHidden).SelectMany(r => r.Aspects)
                 .Count(ra => ra.Aspect.Dimension != AspectDimension.None && ra.Aspect.Kind == AspectKind.Problem),
-            p.Fixes.Count(f => !f.IsHidden)));
+            p.Fixes.Count(f => !f.IsHidden),
+            p.Category.Shareability,
+            p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Rarely),
+            p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Monthly),
+            p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Weekly),
+            p.Reviews.Count(r => !r.IsHidden && r.UsageFrequency == UsageFrequency.Daily)));
 }

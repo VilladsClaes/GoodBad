@@ -1,0 +1,149 @@
+@{
+    ViewData["Title"] = "Deleøkonomi";
+}
+<section class="share-hero mb-4">
+    <div class="share-eyebrow">🤝 Deleøkonomi på GoodBad</div>
+    <h1 class="display-6 mb-2">Hvornår er det dumt at eje selv?</h1>
+    <p class="lead mb-0">
+        Bor du i en by, er der ofte nogen i nærheden, der allerede har den boremaskine, plæneklipper eller bageform, du mangler.
+        GoodBad giver hvert produkt en <strong>delbarhedsscore fra 0 til 100</strong>, så du kan se, hvad det er dumt at eje selv,
+        og hvad du hellere bør låne af en ven, nabo eller kollega.
+    </p>
+</section>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-7">
+        <div class="card h-100 share-card">
+            <div class="card-body">
+                <h2 class="h4">Sådan regner vi delbarhed ud</h2>
+                <p>
+                    Delbarhedsscoren er en vejledende score. Den består af tre dele, som alle kan forklares:
+                </p>
+                <ul class="sustain-list">
+                    <li>
+                        <strong>Kategoriens base (0&ndash;100)</strong> &ndash; hvor ofte produkter som dette typisk bruges.
+                        Værktøj, campingudstyr og bageredskaber ligger højt, fordi de ofte står stille det meste af året.
+                        Tøj, personlig pleje og dagligvarer ligger lavt, fordi de bruges hver dag eller er personlige.
+                    </li>
+                    <li>
+                        <strong>Prisbonus (0&ndash;30)</strong> &ndash; jo dyrere produktet er, jo mere sparer du ved at låne i stedet for at købe.
+                        Under 100 kr. giver 0, 100&ndash;299 kr. giver +6, 300&ndash;699 kr. giver +14, 700&ndash;1.499 kr. giver +22, og 1.500 kr. og derover giver +30.
+                    </li>
+                    <li>
+                        <strong>Brugsfrekvens fra anmeldelser</strong> &ndash; når folk skriver, hvor ofte de bruger produktet, trækker det op eller ned.
+                        &laquo;Sjældnere end månedligt&raquo; giver +18, &laquo;Månedligt&raquo; +8, &laquo;Ugentligt&raquo; &minus;6 og &laquo;Dagligt&raquo; &minus;12 i gennemsnit.
+                    </li>
+                </ul>
+                <p class="mb-0">
+                    Scoren ligger mellem 0 og 100. En boremaskine til 1.299 kr. får fx 72 + 22 = 94, mens et par sokker eller en tandbørste
+                    ender langt nede. Alle tre tal står på produktsiden, så du kan se, hvorfor et produkt ender i den ene eller den anden gruppe.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h4">Sådan læser du scoren</h2>
+                <div class="d-flex flex-column gap-3 mt-3">
+                    <div class="d-flex align-items-start gap-2">
+                        <span class="badge rounded-pill fs-6 share-borrow">🤝 65&ndash;100</span>
+                        <div><strong>Lån den først.</strong> <span class="small text-muted">Sjældent brugt og dyr nok til, at det er dumt at eje selv. Lån eller lej det, når du har brug for det.</span></div>
+                    </div>
+                    <div class="d-flex align-items-start gap-2">
+                        <span class="badge rounded-pill fs-6 share-maybe">🤝 40&ndash;64</span>
+                        <div><strong>Kan deles.</strong> <span class="small text-muted">God kandidat til en deleordning med venner, familie eller naboer.</span></div>
+                    </div>
+                    <div class="d-flex align-items-start gap-2">
+                        <span class="badge rounded-pill fs-6 share-own">🏠 0&ndash;39</span>
+                        <div><strong>Køb selv.</strong> <span class="small text-muted">Bruges ofte, er personligt, eller koster for lidt til at dele.</span></div>
+                    </div>
+                </div>
+                <hr />
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-success btn-sm" asp-controller="Products" asp-action="Index" asp-route-sort="sharing" asp-route-sharing="borrow">Se hvad du bør låne</a>
+                    <a class="btn btn-outline-success btn-sm" asp-controller="Products" asp-action="Index" asp-route-sort="sharing">Sortér hele kataloget efter delbarhed</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h3 mb-3">Derfor giver det mening at dele</h2>
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 sustain-info-card">
+            <div class="card-body">
+                <h3 class="h5">💰 Spar penge</h3>
+                <p class="small mb-0">
+                    Specialværktøj, festudstyr og sæsonvarer bruges få gange om året. At låne dem i stedet for at købe sparer både penge og plads.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 sustain-info-card">
+            <div class="card-body">
+                <h3 class="h5">🏠 Mindre rod</h3>
+                <p class="small mb-0">
+                    Ting, du sjældent bruger, fylder i skabe, kælder og garage. Deleordninger gør det lettere at bo småt i byen.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 sustain-info-card">
+            <div class="card-body">
+                <h3 class="h5">🌿 Færre produkter</h3>
+                <p class="small mb-0">
+                    Hvert produkt, der ikke skal produceres og købes, sparer ressourcer. Det passer sammen med bæredygtighedsscoren:
+                    lån det, du sjældent bruger, og køb det, der holder og kan repareres.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h3 mb-3">Sådan kommer du i gang i din by</h2>
+<div class="row g-4 mb-5">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5">Lån af nogen, du kender</h3>
+                <ul class="sustain-list small mb-0">
+                    <li>Spørg i opgangen, boligforeningen, kollegiet, familien eller blandt kolleger &ndash; mange ejer allerede det, du mangler.</li>
+                    <li>Skriv i beboerforeningens eller vejens fællesgruppe, hvis du mangler et bestemt stykke værktøj eller udstyr.</li>
+                    <li>Lej specialudstyr hos en udlejer, når du kun skal bruge det en enkelt weekend.</li>
+                    <li>Aftal tydeligt, hvornår tingene skal leveres tilbage, og hvem der står for eventuelle skader.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5">Lån ud af det, du selv ejer</h3>
+                <ul class="sustain-list small mb-0">
+                    <li>Skriv i din fællesgruppe, hvis du har en boremaskine, plæneklipper, bageform eller andet, du sjældent bruger.</li>
+                    <li>Gem kvittering og vejledning, så reservedele og reparation er lette at finde &ndash; det gør det også lettere at låne ud.</li>
+                    <li>Brug GoodBad til at se, om et produkt er værd at eje selv, og hvad andre synes om kvaliteten, før du køber.</li>
+                    <li>Skriv i en anmeldelse, hvor ofte du bruger produktet. Det hjælper andre med at vurdere, om de skal eje eller låne.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-5">
+    <div class="card-body">
+        <h2 class="h5">Godt at vide om scoren</h2>
+        <p class="small mb-2">
+            Delbarhed handler om produktets type og brug &ndash; ikke om, hvorvidt du personligt kan lide det.
+            Scoren er vejledende og bygger på kategoriens typiske brug, prisen og de brugsfrekvenser, som anmeldere selv oplyser.
+            Derfor kan to produkter i samme kategori få forskellige scorer, hvis det ene er dyrere, eller hvis anmelderne bruger det sjældnere.
+        </p>
+        <p class="small mb-0">
+            Vil du vide mere om holdbarhed og reparation, så læs <a asp-controller="Home" asp-action="Sustainability">om bæredygtighed på GoodBad</a>.
+        </p>
+    </div>
+</div>
