@@ -22,6 +22,12 @@
     </div>
 
     <div class="mb-3">
+        <label asp-for="Dimension" class="form-label"></label>
+        <select asp-for="Dimension" class="form-select" asp-items="Html.GetEnumSelectList<AspectDimension>()"></select>
+        <div class="form-text">Bruges til bæredygtighedsscoren: holdbarhed, reparerbarhed eller miljø.</div>
+    </div>
+
+    <div class="mb-3">
         <label asp-for="Description" class="form-label"></label>
         <textarea asp-for="Description" class="form-control" rows="2"></textarea>
     </div>

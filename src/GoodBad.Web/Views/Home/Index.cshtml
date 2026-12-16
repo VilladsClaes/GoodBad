@@ -30,10 +30,51 @@
     </div>
 </section>
 
+<section class="sustain-band mb-5" id="baredygtighed">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <div class="sustain-eyebrow">🌿 Bæredygtighed i centrum</div>
+            <h2 class="h3 mb-2">Køb sjældnere. Reparér hellere.</h2>
+            <p class="mb-3">
+                GoodBad rangerer produkter efter, hvor længe de holder, og om de kan repareres eller få nye dele.
+                Det er ikke et grønt løfte fra producenten &ndash; det er fællesskabets egne erfaringer med holdbarhed,
+                reservedele, reparation og moduludskiftning.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-success" asp-controller="Products" asp-action="Index" asp-route-sort="sustainability">Sortér efter bæredygtighed</a>
+                <a class="btn btn-outline-success" asp-controller="Home" asp-action="Sustainability">Sådan måler vi bæredygtighed</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="row g-2">
+                <div class="col-12">
+                    <div class="sustain-pillar"><span class="icon">🛠️</span> <strong>Holdbarhed</strong>
+                        <div class="small text-muted">Holder det i årevis, eller går det i stykker efter få måneder?</div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="sustain-pillar"><span class="icon">🔧</span> <strong>Reparerbarhed</strong>
+                        <div class="small text-muted">Kan det fixes, og er der reservedele og vejledninger til det?</div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="sustain-pillar"><span class="icon">🧩</span> <strong>Moduludskiftning</strong>
+                        <div class="small text-muted">Kan batteri, sål eller en enkelt del skiftes, uden at hele produktet ryger ud?</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="small text-muted mt-3 mb-0">
+        Siden 3. september 2026 har forbrugere i Danmark ret til reparation af udvalgte varer, fx mobiltelefoner, støvsugere og vaskemaskiner.
+        <a href="https://forbrug.dk/regler/retten-til-reparation" target="_blank" rel="noopener">Læs om retten til reparation hos forbrug.dk ↗</a>
+    </p>
+</section>
+
 <section class="mb-5">
     <div class="d-flex justify-content-between align-items-end mb-3">
         <div>
-            <h2 class="h3 mb-0">GodBad anbefaler</h2>
+            <h2 class="h3 mb-0">GoodBad anbefaler</h2>
             <p class="text-muted mb-0">Produkter der holder, kan repareres og er værd at anskaffe.</p>
         </div>
         <a class="btn btn-sm btn-outline-secondary" asp-controller="Products" asp-action="Index" asp-route-sort="recommended">Se alle</a>

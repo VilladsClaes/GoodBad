@@ -62,6 +62,7 @@ public class AspectsController : Controller
             Text = model.Text.Trim(),
             Slug = await UniqueSlugAsync(model.Text, null),
             Kind = model.Kind,
+            Dimension = model.Dimension,
             Description = model.Description
         };
 
@@ -86,6 +87,7 @@ public class AspectsController : Controller
             Id = aspect.Id,
             Text = aspect.Text,
             Kind = aspect.Kind,
+            Dimension = aspect.Dimension,
             Description = aspect.Description,
             CategoryIds = aspect.Categories.Select(c => c.CategoryId).ToList()
         });
@@ -114,6 +116,7 @@ public class AspectsController : Controller
 
         aspect.Text = model.Text.Trim();
         aspect.Kind = model.Kind;
+        aspect.Dimension = model.Dimension;
         aspect.Description = model.Description;
 
         await _db.SaveChangesAsync();

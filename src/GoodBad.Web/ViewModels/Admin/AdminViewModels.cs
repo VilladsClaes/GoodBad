@@ -60,6 +60,9 @@ public class AspectEditViewModel
     [Display(Name = "Type")]
     public AspectKind Kind { get; set; }
 
+    [Display(Name = "Bæredygtighedstema")]
+    public AspectDimension Dimension { get; set; }
+
     [MaxLength(600)]
     [Display(Name = "Beskrivelse")]
     public string? Description { get; set; }

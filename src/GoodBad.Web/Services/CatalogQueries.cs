@@ -25,5 +25,10 @@ public static class CatalogQueries
             p.PriceDkk,
             p.Reviews.Count(r => !r.IsHidden)
                 + p.Reviews.SelectMany(r => r.Votes).Count()
-                + p.ListItems.Count(i => !i.ProductList.IsHidden)));
+                + p.ListItems.Count(i => !i.ProductList.IsHidden),
+            p.Reviews.Where(r => !r.IsHidden).SelectMany(r => r.Aspects)
+                .Count(ra => ra.Aspect.Dimension != AspectDimension.None && ra.Aspect.Kind == AspectKind.Praise),
+            p.Reviews.Where(r => !r.IsHidden).SelectMany(r => r.Aspects)
+                .Count(ra => ra.Aspect.Dimension != AspectDimension.None && ra.Aspect.Kind == AspectKind.Problem),
+            p.Fixes.Count(f => !f.IsHidden)));
 }

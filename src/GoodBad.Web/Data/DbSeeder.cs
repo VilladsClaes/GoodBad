@@ -31,7 +31,8 @@ public static class DbSeeder
             {
                 Text = text,
                 Slug = SlugHelper.Slugify(text),
-                Kind = kind
+                Kind = kind,
+                Dimension = SustainabilityScoring.Classify(text)
             };
             aspects[text] = aspect;
             db.Aspects.Add(aspect);

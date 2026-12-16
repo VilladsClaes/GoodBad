@@ -82,6 +82,16 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
     await DbSeeder.SeedAsync(db);
 
+    // Give the existing aspects their sustainability theme (holdbarhed, reparerbarhed, miljø).
+    try
+    {
+        await AspectDimensionSeeder.ApplyAsync(db);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Kunne ikke saette baeredygtighedstema paa aspekterne.");
+    }
+
     // Products found in the owner's OneNote (invoices, receipts and product pages).
     // A failure here must never stop the site from starting.
     try

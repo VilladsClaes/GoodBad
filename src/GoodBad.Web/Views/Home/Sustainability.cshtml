@@ -1,0 +1,179 @@
+@{
+    ViewData["Title"] = "Bæredygtighed";
+}
+<section class="sustain-hero mb-4">
+    <div class="sustain-eyebrow">🌿 Bæredygtighed på GoodBad</div>
+    <h1 class="display-6 mb-2">Hold det i live.</h1>
+    <p class="lead mb-0">
+        Bæredygtighed handler for os om to ting: holder produktet, og kan det repareres?
+        Derfor rangerer GoodBad produkter efter holdbarhed, reparerbarhed og miljø &ndash;
+        og efter hvad fællesskabet selv har erfaret.
+    </p>
+</section>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-7">
+        <div class="card h-100 sustain-card">
+            <div class="card-body">
+                <h2 class="h4">Sådan regner vi bæredygtighed ud</h2>
+                <p>
+                    Hvert produkt får en <strong>bæredygtighedsscore fra 0 til 100</strong>, når det har mindst én anmeldelse.
+                    Scoren tager udgangspunkt i produktets kvalitetsscore (andelen af gode anmeldelser, vægtet så mange
+                    anmeldelser vejer tungere end få). Derefter trækker vi signaler fra de aspekter, folk vælger i anmeldelserne:
+                </p>
+                <ul class="sustain-list">
+                    <li><strong>Holdbarhed</strong> &ndash; holder produktet i årevis, eller går det i stykker efter kort tid?</li>
+                    <li><strong>Reparerbarhed</strong> &ndash; kan det repareres, er der reservedele, vejledninger og garanti?</li>
+                    <li><strong>Miljø</strong> &ndash; bæredygtig produktion, energiforbrug, genbrug og miljøvenlig emballage.</li>
+                </ul>
+                <p class="mb-1">
+                    Hvert positivt signal giver <strong>+6 point</strong>, og hvert negativt signal trækker <strong>8 point</strong> fra.
+                    Scoren ligger mellem 0 og 100. Produkter uden anmeldelser får ingen score, fordi vi ikke gætter.
+                </p>
+                <p class="small text-muted mb-0">
+                    Beregningen er åben og kan ses på hver produktside. Aspekterne og deres tema kan redigeres i admin.
+                    Vi kopierer ikke private testresultater eller betalte anmeldelser fra andre &ndash; alt på GoodBad kommer fra
+                    fællesskabet.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h4">Sådan læser du scoren</h2>
+                <div class="d-flex flex-column gap-3 mt-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill fs-6 sustain-great">🌿 60&ndash;100</span>
+                        <div><strong>Bæredygtig.</strong> <span class="small text-muted">Holder længe, og kan ofte repareres eller få nye dele.</span></div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill fs-6 sustain-ok">🌿 40&ndash;59</span>
+                        <div><strong>Kan holde.</strong> <span class="small text-muted">Blandede erfaringer, eller for lidt data til at være sikker.</span></div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill fs-6 sustain-bad">🌿 0&ndash;39</span>
+                        <div><strong>Skrøbelig.</strong> <span class="small text-muted">Går hurtigt i stykker, eller kan ikke repareres.</span></div>
+                    </div>
+                </div>
+                <hr />
+                <p class="small mb-2">Prøv selv at sortere på forsiden eller i produktlisten.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-success btn-sm" asp-controller="Products" asp-action="Index" asp-route-sort="sustainability">Sortér efter bæredygtighed</a>
+                    <a class="btn btn-outline-success btn-sm" asp-controller="Products" asp-action="Index" asp-route-view="kort" asp-route-sort="sustainability">Se kvadrantkortet</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h3 mb-3">Derfor er reparation kommet på dagsordenen</h2>
+<p class="mb-4">
+    Politikken har flyttet sig markant de seneste år. Reparation er ikke længere bare noget, den enkelte gør i garagen &ndash;
+    det er blevet en rettighed og et krav til producenterne i EU.
+</p>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="card h-100 sustain-info-card">
+            <div class="card-body">
+                <h3 class="h5">🇪🇺 Ret til reparation i EU og Danmark</h3>
+                <p class="small mb-2">
+                    EU's direktiv om fælles regler til fremme af reparation af varer (direktiv 2024/1799) blev vedtaget i 2024
+                    og skal anvendes fra <strong>31. juli 2026</strong>. I Danmark trådte <strong>Lov om reparation af varer</strong>
+                    (lov nr. 723 af 1. september 2026) i kraft <strong>3. september 2026</strong>.
+                </p>
+                <p class="small mb-2">
+                    Loven gælder udvalgte varegrupper, blandt andet mobiltelefoner, tablets, støvsugere, vaskemaskiner,
+                    opvaskemaskiner, køleskabe, fjernsyn, tørretumblere og elcykler. Producenten skal reparere varen inden
+                    for en rimelig tid og til en rimelig pris, også uden for garantien, og stille reservedele og værktøj til rådighed.
+                    Reparatører kan bruge et europæisk reparationsoplysningsskema, så du kan sammenligne priser og vilkår.
+                </p>
+                <p class="small mb-2">
+                    Vælger du reparation inden for den lovpligtige garanti, forlænges sælgerens ansvarsperiode med mindst 12 måneder.
+                    Det gør reparation mere attraktivt end at købe nyt.
+                </p>
+                <a class="small" href="https://forbrug.dk/regler/retten-til-reparation" target="_blank" rel="noopener">forbrug.dk: Retten til reparation ↗</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 sustain-info-card">
+            <div class="card-body">
+                <h3 class="h5">♻️ Designkrav og ærlig information</h3>
+                <p class="small mb-2">
+                    <strong>Ecodesign-forordningen (ESPR, forordning 2024/1781)</strong> giver EU mulighed for at stille krav om
+                    holdbarhed, reparerbarhed, adgang til reservedele og reparationsvejledninger for produkter solgt i EU.
+                    Et digitalt produktpas skal gøre oplysningerne tilgængelige.
+                </p>
+                <p class="small mb-2">
+                    <strong>Direktivet om at styrke forbrugerne i den grønne omstilling (2024/825)</strong> kræver, at sælgere
+                    oplyser om holdbarhed og reparerbarhed ved salget &ndash; fx om reservedele kan fås, hvad de koster, og om der
+                    findes reparationsvejledninger.
+                </p>
+                <p class="small mb-2">
+                    <strong>Frankrig</strong> har vist vejen med et reparationsindeks siden 2021: en karakter fra 0 til 10 ud fra
+                    dokumentation, adgang til at skille produktet ad, og om reservedele fås til en rimelig pris. Siden 2025 er
+                    indekset for fjernsyn og vaskemaskiner udvidet til et <em>durabilitetsindeks</em>, der også måler pålidelighed
+                    og vedligeholdelse.
+                </p>
+                <a class="small" href="https://commission.europa.eu/law/law-topic/consumer-protection-law/consumer-contract-law/rules-promoting-repair-goods_en" target="_blank" rel="noopener">Europa-Kommissionen: regler om reparation af varer ↗</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h3 mb-3">Folk vil gerne reparere &ndash; og skifte dele</h2>
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5">Der er et stort ønske om at fikse selv</h3>
+                <p class="small mb-2">
+                    Forbrugerorganisationen BEUC og Forbrugerrådet Tænk undersøgte i 2026 markedet for reservedele og
+                    reparationsvejledninger i Europa. Undersøgelsen <em>Repairing the Market</em> viser, at telefoner har fået
+                    bedre adgang til reservedele og vejledninger efter EU's krav, mens støvsugere med batteri halter efter.
+                    For danske støvsugere er reservedele ofte til at finde på producentens hjemmeside, men vejledningerne er
+                    korte eller mangler, og priserne på de dyreste dele kan gøre reparation dyrere end at købe nyt.
+                </p>
+                <p class="small mb-2">
+                    En undersøgelse fra Ingeniørforeningen IDA (2026) viser samtidig, at kun omkring hver tredje dansker ofte
+                    eller altid får deres elektronik repareret, når den går i stykker &ndash; og at stadig flere vælger at købe nyt
+                    i stedet. Ønsket om at reparere og moduludskifte er der, men adgangen til dele, prisen og besværet afgør,
+                    om det sker i praksis.
+                </p>
+                <a class="small" href="https://www.beuc.eu/reports/repairing-the-market" target="_blank" rel="noopener">BEUC: Repairing the Market (2026) ↗</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5">Hvad GoodBad gør ved det</h3>
+                <ul class="sustain-list small mb-2">
+                    <li>Vi gør <strong>holdbarhed og reparerbarhed</strong> til den vigtigste akse på siden &ndash; ikke pris eller popularitet.</li>
+                    <li>Du kan <strong>sortere efter bæredygtighed</strong> og se produkterne i et kvadrantkort, hvor højere op betyder længere levetid.</li>
+                    <li>Hver produktside viser <strong>signalerne bag scoren</strong>: holdbarhed, reparerbarhed og miljø &ndash; og om andre har delt et fix.</li>
+                    <li>Vi opfordrer til at vælge produkter, der kan <strong>repareres eller få skiftet dele</strong>, og til at dele fixes, når noget går i stykker.</li>
+                    <li>Vi lover ikke grønt, vi ikke kan dokumentere. Kun anmeldelser fra fællesskabet tæller.</li>
+                </ul>
+                <a class="small" asp-controller="Products" asp-action="Index" asp-route-sort="sustainability">Find de mest bæredygtige produkter →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-5">
+    <div class="card-body">
+        <h2 class="h5">Kilder og videre læsning</h2>
+        <ul class="small mb-0">
+            <li><a href="https://eur-lex.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Direktiv (EU) 2024/1799 om fælles regler til fremme af reparation af varer</a></li>
+            <li><a href="https://retsinformation.dk/eli/lta/2026/723" target="_blank" rel="noopener">Lov nr. 723 af 1. september 2026 om reparation af varer</a></li>
+            <li><a href="https://forbrug.dk/regler/retten-til-reparation" target="_blank" rel="noopener">Forbrugerstyrelsen (forbrug.dk): Retten til reparation</a></li>
+            <li><a href="https://www.consilium.europa.eu/da/policies/right-to-repair-products" target="_blank" rel="noopener">Rådet for Den Europæiske Union: Ret til reparation af produkter</a></li>
+            <li><a href="https://environment.ec.europa.eu/strategy/circular-economy/ecodesign-sustainable-products-regulation_en" target="_blank" rel="noopener">Europa-Kommissionen: Ecodesign for Sustainable Products Regulation (ESPR)</a></li>
+            <li><a href="https://www.ecologie.gouv.fr/politiques-publiques/indice-reparabilite" target="_blank" rel="noopener">Ministère de la Transition écologique: Indice de réparabilité (Frankrig)</a></li>
+            <li><a href="https://www.beuc.eu/reports/repairing-the-market" target="_blank" rel="noopener">BEUC: Repairing the Market &ndash; a cross-European repairability check (2026)</a></li>
+        </ul>
+    </div>
+</div>

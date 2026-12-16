@@ -64,6 +64,56 @@
             </div>
         </div>
 
+        <div class="card mt-3 sustain-card">
+            <div class="card-body">
+                <h2 class="h6 mb-1">🌿 Bæredygtighed</h2>
+                @if (Model.Sustainability.Score is double sustainValue)
+                {
+                    <div class="d-flex align-items-baseline gap-2 mb-2">
+                        <span class="sustain-score">@sustainValue.ToString("0")</span>
+                        <span class="small text-muted">/ 100 &middot; @Model.Sustainability.Label</span>
+                    </div>
+                    <div class="sustain-bar mb-3">
+                        <span style="width:@(sustainValue.ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                    </div>
+                    <ul class="list-unstyled small mb-2">
+                        <li class="d-flex justify-content-between">
+                            <span>Holdbarhed</span>
+                            <span class="text-muted">+@Model.Sustainability.DurabilityPraise / &minus;@Model.Sustainability.DurabilityProblem</span>
+                        </li>
+                        <li class="d-flex justify-content-between">
+                            <span>Reparerbarhed</span>
+                            <span class="text-muted">+@Model.Sustainability.RepairPraise / &minus;@Model.Sustainability.RepairProblem</span>
+                        </li>
+                        <li class="d-flex justify-content-between">
+                            <span>Miljø</span>
+                            <span class="text-muted">+@Model.Sustainability.EnvironmentPraise / &minus;@Model.Sustainability.EnvironmentProblem</span>
+                        </li>
+                        @if (Model.Sustainability.FixCount > 0)
+                        {
+                            <li class="d-flex justify-content-between">
+                                <span>Fixes fra fællesskabet</span>
+                                <a href="#fixes">@Model.Sustainability.FixCount</a>
+                            </li>
+                        }
+                    </ul>
+                    <p class="small text-muted mb-0">
+                        Kvalitet @Model.Score.ToString("0") plus 6 point pr. positivt og minus 8 point pr. negativt signal om holdbarhed, reparation eller miljø.
+                    </p>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">Ingen bæredygtighedsvurdering endnu. Skriv en anmeldelse, hvis du vil hjælpe andre med at vælge noget, der holder.</p>
+                }
+                <hr class="my-3" />
+                <p class="small mb-2">
+                    <strong>Din ret til reparation:</strong> Siden 3. september 2026 har forbrugere i Danmark ret til at få repareret udvalgte varer &ndash; fx mobiltelefoner, støvsugere og vaskemaskiner &ndash; hos fabrikanten, også efter garantien.
+                </p>
+                <a class="small" href="https://forbrug.dk/regler/retten-til-reparation" target="_blank" rel="noopener">Læs om retten til reparation hos forbrug.dk ↗</a>
+                <div class="mt-1"><a class="small" asp-controller="Home" asp-action="Sustainability">Sådan måler vi bæredygtighed</a></div>
+            </div>
+        </div>
+
         @if (isAuthenticated && Model.MyLists.Any())
         {
             <div class="card mt-3">
@@ -87,15 +137,18 @@
     <div class="col-md-8">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
             <h1 class="h2 mb-0">@p.Name</h1>
-            @if (total == 0)
+            @if (Model.Sustainability.Score is double sustainScore)
             {
-                <span class="badge rounded-pill fs-6 score-none">Ikke vurderet</span>
+                <span class="badge rounded-pill fs-6 @Model.Sustainability.CssClass" title="Bæredygtighed (holdbarhed, reparerbarhed og miljø)">
+                    🌿 @sustainScore.ToString("0") / 100
+                </span>
+                <span class="badge rounded-pill fs-6 @(Model.Score >= 80 ? "score-great" : Model.Score >= 60 ? "score-ok" : Model.Score >= 40 ? "score-poor" : "score-bad")" title="Kvalitet">
+                    Kvalitet @Model.Score.ToString("0")
+                </span>
             }
             else
             {
-                <span class="badge rounded-pill fs-6 @(Model.Score >= 80 ? "score-great" : Model.Score >= 60 ? "score-ok" : Model.Score >= 40 ? "score-poor" : "score-bad")">
-                    @Model.Score.ToString("0") / 100
-                </span>
+                <span class="badge rounded-pill fs-6 score-none">Ikke vurderet</span>
             }
         </div>
 

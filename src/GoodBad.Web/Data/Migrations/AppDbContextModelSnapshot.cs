@@ -106,6 +106,9 @@ namespace GoodBad.Web.Data.Migrations
                         .HasMaxLength(600)
                         .HasColumnType("varchar(600)");
 
+                    b.Property<int>("Dimension")
+                        .HasColumnType("int");
+
                     b.Property<int>("Kind")
                         .HasColumnType("int");
 

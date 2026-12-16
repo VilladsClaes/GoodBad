@@ -100,7 +100,7 @@ public class ProductsController : Controller
             Products = products,
             ChartPoints = chartCards.Select(c => new QuadrantPoint(
                 c.Id, c.Name, c.Slug, c.BrandName, c.CategoryName, c.PriceDkk,
-                c.Score, c.Popularity, c.ReviewCount, c.IsRecommended, c.ImageUrl)).ToList(),
+                c.Score, c.SustainabilityScore ?? 0, c.Popularity, c.ReviewCount, c.IsRecommended, c.ImageUrl)).ToList(),
             Query = q,
             CategoryId = categoryId,
             BrandId = brandId,
@@ -131,10 +131,11 @@ public class ProductsController : Controller
 
     private static IOrderedQueryable<Product> ApplySort(IQueryable<Product> query, string? sort) => sort switch
     {
-        // Bayesian quality score, same weighting as ProductCard.Score.
+        // Bayesian quality score, same weighting as ProductCard.Score. Reviewed products always come first.
         "quality" => query
-            .OrderByDescending(p => (p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Good) + 3.0) /
-                                     (p.Reviews.Count(r => !r.IsHidden) + 6.0))
+            .OrderByDescending(p => p.Reviews.Any(r => !r.IsHidden))
+            .ThenByDescending(p => (p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Good) + 3.0) /
+                                    (p.Reviews.Count(r => !r.IsHidden) + 6.0))
             .ThenByDescending(p => p.Reviews.Count(r => !r.IsHidden))
             .ThenBy(p => p.Name),
         "warnings" => query
@@ -155,14 +156,27 @@ public class ProductsController : Controller
             .ThenBy(p => p.Name),
         "name" => query.OrderBy(p => p.Name),
         "newest" => query.OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Name),
-        // Default: most reviewed, then most supported by list memberships and votes.
-        _ => query
+        "popular" => query
             .OrderByDescending(p => p.Reviews.Count(r => !r.IsHidden)
                 + p.Reviews.SelectMany(r => r.Votes).Count()
                 + p.ListItems.Count(i => !i.ProductList.IsHidden))
             .ThenByDescending(p => p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Good))
-            .ThenBy(p => p.Name)
+            .ThenBy(p => p.Name),
+        // Default: score for bæredygtighed (holdbarhed, reparerbarhed og miljø), same weights as ProductCard.SustainabilityScore.
+        _ => SustainabilitySort(query)
     };
+
+    private static IOrderedQueryable<Product> SustainabilitySort(IQueryable<Product> query) => query
+        .OrderByDescending(p => p.Reviews.Any(r => !r.IsHidden))
+        .ThenByDescending(p =>
+            (p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Good) + 3.0) /
+            (p.Reviews.Count(r => !r.IsHidden) + 6.0)
+            + 0.06 * p.Reviews.Where(r => !r.IsHidden).SelectMany(r => r.Aspects)
+                .Count(ra => ra.Aspect.Dimension != AspectDimension.None && ra.Aspect.Kind == AspectKind.Praise)
+            - 0.08 * p.Reviews.Where(r => !r.IsHidden).SelectMany(r => r.Aspects)
+                .Count(ra => ra.Aspect.Dimension != AspectDimension.None && ra.Aspect.Kind == AspectKind.Problem))
+        .ThenByDescending(p => p.Reviews.Count(r => !r.IsHidden))
+        .ThenBy(p => p.Name);
 
     public async Task<IActionResult> Details(string slug)
     {
@@ -240,6 +254,23 @@ public class ProductsController : Controller
                 .ThenByDescending(f => f.CreatedAt)
                 .ToListAsync()
         };
+
+        var sustainabilityAspects = visibleReviews
+            .SelectMany(r => r.Aspects)
+            .Where(ra => ra.Aspect.Dimension != AspectDimension.None)
+            .ToList();
+        int PraiseOf(AspectDimension dimension) => sustainabilityAspects
+            .Count(ra => ra.Aspect.Dimension == dimension && ra.Aspect.Kind == AspectKind.Praise);
+        int ProblemOf(AspectDimension dimension) => sustainabilityAspects
+            .Count(ra => ra.Aspect.Dimension == dimension && ra.Aspect.Kind == AspectKind.Problem);
+
+        model.Sustainability = new SustainabilityBreakdown(
+            visibleReviews.Count > 0,
+            model.Score,
+            PraiseOf(AspectDimension.Durability), ProblemOf(AspectDimension.Durability),
+            PraiseOf(AspectDimension.Repair), ProblemOf(AspectDimension.Repair),
+            PraiseOf(AspectDimension.Environment), ProblemOf(AspectDimension.Environment),
+            product.Fixes.Count(f => !f.IsHidden));
 
         var aspects = await _db.Aspects
             .Include(a => a.Categories)

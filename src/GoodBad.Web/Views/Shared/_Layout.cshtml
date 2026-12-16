@@ -28,6 +28,7 @@
             <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
                 <ul class="navbar-nav flex-grow-1">
                     <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Produkter</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Sustainability">Bæredygtighed</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Categories" asp-action="Index">Kategorier</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Lists" asp-action="Index">Lister</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Brands" asp-action="Index">Brands</a></li>
@@ -83,7 +84,7 @@
 
 <footer class="border-top footer text-muted py-4">
     <div class="container d-flex flex-wrap justify-content-between">
-        <span>@siteTitle &copy; @DateTime.Now.Year &ndash; køb bedre, køb sjældnere.</span>
+        <span>@siteTitle &copy; @DateTime.Now.Year &ndash; køb bedre, køb sjældnere, reparér det du har.</span>
         <span>
             <a asp-controller="Home" asp-action="About">Om GoodBad</a> &middot;
             <a asp-controller="Home" asp-action="Privacy">Privatliv</a>

@@ -16,8 +16,18 @@
     var ns = 'http://www.w3.org/2000/svg';
 
     var axes = {
+        sustainability: {
+            label: 'Bæredygtighed (holdbarhed og reparerbarhed)',
+            short: 'Bæredygtighed',
+            low: 'Skrøbelig',
+            high: 'Holder længe',
+            get: function (p) { return p.sustainabilityScore != null ? p.sustainabilityScore : p.score; },
+            fixed: [0, 100],
+            format: function (v) { return Math.round(v).toString(); }
+        },
         quality: {
             label: 'Kvalitet',
+            short: 'Kvalitet',
             low: 'Dårlig kvalitet',
             high: 'God kvalitet',
             get: function (p) { return p.score; },
@@ -26,6 +36,7 @@
         },
         popularity: {
             label: 'Popularitet (anmeldelser, stemmer og lister)',
+            short: 'Popularitet',
             low: 'Upopulær',
             high: 'Populær',
             get: function (p) { return p.popularity; },
@@ -34,12 +45,17 @@
         },
         price: {
             label: 'Pris (kr.)',
+            short: 'Pris',
             low: 'Billig',
             high: 'Dyr',
             get: function (p) { return p.priceDkk == null ? null : Number(p.priceDkk); },
             format: function (v) { return formatKr(Math.round(v)); }
         }
     };
+
+    function sustainabilityOf(p) {
+        return p.sustainabilityScore != null ? p.sustainabilityScore : p.score;
+    }
 
     function formatKr(value) {
         try { return value.toLocaleString('da-DK') + ' kr.'; }
@@ -89,8 +105,11 @@
 
     function draw() {
         var xKey = xSelect ? xSelect.value : 'popularity';
-        var yKey = ySelect ? ySelect.value : 'quality';
+        var yKey = ySelect ? ySelect.value : 'sustainability';
         var xAxis = axes[xKey], yAxis = axes[yKey];
+
+        var title = document.getElementById('quad-title');
+        if (title) title.textContent = yAxis.short + ' mod ' + xAxis.short.toLowerCase();
 
         holder.querySelectorAll('svg, .quadrant-tooltip').forEach(function (el) { el.remove(); });
         var tooltip = createTooltip();
@@ -209,7 +228,7 @@
                 cx: cx.toFixed(1),
                 cy: cy.toFixed(1),
                 r: radius.toFixed(1),
-                fill: scoreColor(p.score),
+                fill: scoreColor(sustainabilityOf(p)),
                 'fill-opacity': 0.82,
                 stroke: p.isRecommended ? '#14607a' : '#ffffff',
                 'stroke-width': p.isRecommended ? 2.5 : 1,
@@ -235,7 +254,8 @@
         if (p.brandName) sub.push(escapeHtml(p.brandName));
         if (p.categoryName) sub.push(escapeHtml(p.categoryName));
         if (sub.length) html += '<div class="text-muted small">' + sub.join(' · ') + '</div>';
-        html += '<div class="mt-1 small"><strong>Kvalitet:</strong> ' + Math.round(p.score) + ' / 100</div>';
+        html += '<div class="mt-1 small"><strong>Bæredygtighed:</strong> ' + Math.round(sustainabilityOf(p)) + ' / 100</div>';
+        html += '<div class="small"><strong>Kvalitet:</strong> ' + Math.round(p.score) + ' / 100</div>';
         html += '<div class="small"><strong>Popularitet:</strong> ' + Math.round(p.popularity) + ' point</div>';
         if (p.priceText) html += '<div class="small"><strong>Pris:</strong> ' + escapeHtml(p.priceText) + '</div>';
         html += '<div class="small text-muted">' + (p.reviewCount === 1 ? '1 anmeldelse' : p.reviewCount + ' anmeldelser') + '</div>';
@@ -259,7 +279,7 @@
     function onAxisChange() {
         // Kvalitet/pris på begge akser giver ingen mening; skift den anden akse væk.
         if (xSelect && ySelect && xSelect.value === 'price' && ySelect.value === 'price') {
-            if (document.activeElement === xSelect) ySelect.value = 'quality';
+            if (document.activeElement === xSelect) ySelect.value = 'sustainability';
             else xSelect.value = 'popularity';
         }
         draw();

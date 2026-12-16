@@ -1,4 +1,5 @@
 using System.Globalization;
+using GoodBad.Web.Services;
 
 namespace GoodBad.Web.ViewModels;
 
@@ -22,7 +23,10 @@ public record ProductCard(
     int GoodCount,
     int BadCount,
     decimal? PriceDkk,
-    int Popularity)
+    int Popularity,
+    int SustainabilityPraiseCount,
+    int SustainabilityProblemCount,
+    int FixCount)
 {
     /// <summary>
     /// Bayesian ("true") score from 0-100. A product with a few good reviews is
@@ -32,6 +36,18 @@ public record ProductCard(
     public double Score => ReviewCount == 0
         ? 0
         : Math.Round(100.0 * (GoodCount + 3) / (ReviewCount + 6), 1);
+
+    /// <summary>
+    /// The sustainability parameter (0-100): quality plus signals about how long
+    /// the product lasts and whether it can be repaired or get new parts.
+    /// Null when the product has no reviews yet.
+    /// </summary>
+    public double? SustainabilityScore => SustainabilityScoring.Apply(
+        Score, ReviewCount > 0, SustainabilityPraiseCount, SustainabilityProblemCount);
+
+    public string SustainabilityLabel => SustainabilityScoring.Label(SustainabilityScore);
+
+    public string SustainabilityCssClass => SustainabilityScoring.CssClass(SustainabilityScore);
 
     public int BadPercent => ReviewCount == 0 ? 0 : (int)Math.Round(100.0 * BadCount / ReviewCount);
 
@@ -51,7 +67,7 @@ public record ProductCard(
         : null;
 }
 
-/// <summary>One product in the quality/popularity quadrant chart.</summary>
+/// <summary>One product in the sustainability/quality/popularity quadrant chart.</summary>
 public record QuadrantPoint(
     int Id,
     string Name,
@@ -60,6 +76,7 @@ public record QuadrantPoint(
     string CategoryName,
     decimal? PriceDkk,
     double Score,
+    double SustainabilityScore,
     int Popularity,
     int ReviewCount,
     bool IsRecommended,
@@ -70,4 +87,8 @@ public record QuadrantPoint(
             ? price.ToString("N0", new CultureInfo("da-DK")) + " kr."
             : price.ToString("N2", new CultureInfo("da-DK")) + " kr."
         : null;
+
+    public string SustainabilityLabel => SustainabilityScoring.Label(SustainabilityScore);
+
+    public string SustainabilityCssClass => SustainabilityScoring.CssClass(SustainabilityScore);
 }

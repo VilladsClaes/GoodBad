@@ -11,13 +11,13 @@
             <div class="d-flex justify-content-between align-items-start mb-1">
                 <a class="card-title h6 mb-0 text-decoration-none text-dark fw-semibold"
                    asp-controller="Products" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Name</a>
-                @if (Model.ReviewCount == 0)
+                @if (Model.SustainabilityScore is double sustain)
                 {
-                    <span class="badge rounded-pill score-none">Ikke vurderet</span>
+                    <span class="badge rounded-pill @Model.SustainabilityCssClass" title="Bæredygtighed">🌿 @sustain.ToString("0")</span>
                 }
                 else
                 {
-                    <span class="badge rounded-pill @Model.ScoreCssClass">@Model.Score.ToString("0")</span>
+                    <span class="badge rounded-pill score-none">Ikke vurderet</span>
                 }
             </div>
             <div class="small text-muted mb-2">
@@ -43,6 +43,17 @@
                     <span class="text-success fw-semibold">@Model.GoodCount kan lide</span>
                     <span class="text-muted">/</span>
                     <span class="text-danger fw-semibold">@Model.BadCount kan ikke lide</span>
+                }
+                @if (Model.SustainabilityScore.HasValue)
+                {
+                    <div class="mt-1 d-flex flex-wrap gap-2 align-items-center">
+                        <span class="sustain-chip">🌿 @Model.SustainabilityLabel</span>
+                        <span class="text-muted">Kvalitet @Model.Score.ToString("0")</span>
+                        @if (Model.FixCount > 0)
+                        {
+                            <span class="text-muted">@Model.FixCount @(Model.FixCount == 1 ? "fix" : "fixes")</span>
+                        }
+                    </div>
                 }
                 @if (Model.IsRecommended)
                 {

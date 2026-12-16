@@ -12,7 +12,7 @@ html {
 
 body {
     color: var(--ink);
-    background: #f6f7f9;
+    background: #f4f6f2;
 }
 
 a {
@@ -68,7 +68,7 @@ a:hover {
 
 /* --- Hero --------------------------------------------------------- */
 .hero {
-    background: linear-gradient(120deg, #16222c 0%, #23404f 60%, #1a5c46 100%);
+    background: linear-gradient(120deg, #14261f 0%, #1d4a3a 55%, #1f7a52 100%);
     color: #fff;
     border-radius: 1rem;
     padding: 3rem 2rem;
@@ -406,4 +406,95 @@ a:hover {
 
 .min-w-0 {
     min-width: 0;
+}
+
+/* --- Bæredygtighed ------------------------------------------------ */
+.badge.sustain-great { background: #d4f0df; color: #145a38; border: 1px solid #9fd9b9; }
+.badge.sustain-ok    { background: #eaf5d9; color: #4c6b1e; border: 1px solid #c9e3a4; }
+.badge.sustain-poor  { background: #fdf0d5; color: #7a5b06; border: 1px solid #f0dc96; }
+.badge.sustain-bad   { background: #fbdcd8; color: #8f241a; border: 1px solid #f0b3ac; }
+
+.sustain-chip {
+    display: inline-block;
+    background: #e7f4ec;
+    color: #1c6b45;
+    border: 1px solid #c3e2cf;
+    border-radius: 999px;
+    padding: .05rem .5rem;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.sustain-band {
+    background: linear-gradient(135deg, #eef7f1 0%, #f7faf0 100%);
+    border: 1px solid #d4e6d8;
+    border-radius: 1rem;
+    padding: 1.75rem;
+}
+
+.sustain-hero {
+    background: linear-gradient(135deg, #e3f3e9 0%, #f7faf0 100%);
+    border: 1px solid #cfe6d6;
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+.sustain-eyebrow {
+    color: #1f6b4a;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: .78rem;
+    margin-bottom: .35rem;
+}
+
+.sustain-pillar {
+    background: rgba(255, 255, 255, .78);
+    border: 1px solid #d8e8dc;
+    border-radius: .75rem;
+    padding: .8rem .95rem;
+    height: 100%;
+}
+
+.sustain-pillar .icon {
+    font-size: 1.35rem;
+    margin-right: .2rem;
+}
+
+.sustain-card {
+    border: 1px solid #cfe3d6;
+    background: #f7fbf8;
+}
+
+.sustain-info-card {
+    border: 1px solid #dce8df;
+}
+
+.sustain-score {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1f6b4a;
+    line-height: 1;
+}
+
+.sustain-bar {
+    height: 8px;
+    background: #e3ece5;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.sustain-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #7fc79b, #1f8a55);
+    border-radius: 999px;
+}
+
+.sustain-list {
+    padding-left: 1.1rem;
+}
+
+.sustain-list li {
+    margin-bottom: .25rem;
 }

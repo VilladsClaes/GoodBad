@@ -10,6 +10,19 @@ public enum AspectKind
     Praise = 1
 }
 
+/// <summary>Which sustainability theme an aspect says something about.</summary>
+public enum AspectDimension
+{
+    [Display(Name = "Ingen")]
+    None = 0,
+    [Display(Name = "Holdbarhed")]
+    Durability = 1,
+    [Display(Name = "Reparerbarhed")]
+    Repair = 2,
+    [Display(Name = "Miljø")]
+    Environment = 3
+}
+
 /// <summary>
 /// A reusable defect/praise ("går op i sømmene", "plastikken er af lav kvalitet",
 /// "smagen er dårlig"). Aspects are tied to the categories where they make sense.
@@ -25,6 +38,9 @@ public class Aspect
     public string Slug { get; set; } = string.Empty;
 
     public AspectKind Kind { get; set; }
+
+    /// <summary>Holdbarhed, reparerbarhed eller miljø. Styrer bæredygtighedsscoren.</summary>
+    public AspectDimension Dimension { get; set; }
 
     [MaxLength(600)]
     public string? Description { get; set; }

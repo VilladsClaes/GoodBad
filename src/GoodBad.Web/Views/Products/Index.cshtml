@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Find produkter";
     var isChart = Model.ViewMode == "kort";
-    var activeSort = string.IsNullOrEmpty(Model.Sort) ? "popular" : Model.Sort;
+    var activeSort = string.IsNullOrEmpty(Model.Sort) ? "sustainability" : Model.Sort;
 
     Dictionary<string, string> RouteFor(string? viewMode, int? page = null)
     {
@@ -21,7 +21,6 @@
         return route;
     }
 
-    string PillClass(double score) => score >= 80 ? "score-great" : score >= 60 ? "score-ok" : score >= 40 ? "score-poor" : "score-bad";
     var chartJson = JsonSerializer.Serialize(Model.ChartPoints, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
     var routeKort = RouteFor("kort");
     var routeListe = RouteFor("liste");
@@ -30,7 +29,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
     <div>
         <h1 class="h2 mb-0">Find produkter</h1>
-        <p class="text-muted mb-0">Sortér og filtrér efter kategori, producent, kvalitet, pris og popularitet.</p>
+        <p class="text-muted mb-0">Sortér og filtrér efter kategori, producent, bæredygtighed, pris og popularitet.</p>
     </div>
     @if (User.Identity?.IsAuthenticated == true)
     {
@@ -82,8 +81,9 @@
         <div class="col-lg-2 col-md-6">
             <label class="form-label small text-muted mb-1" for="filter-sort">Sortér efter</label>
             <select class="form-select" id="filter-sort" name="sort">
+                <option value="sustainability" selected="@(activeSort == "sustainability" ? "selected" : null)">Bæredygtighed</option>
                 <option value="popular" selected="@(activeSort == "popular" ? "selected" : null)">Popularitet</option>
-                <option value="quality" selected="@(activeSort == "quality" ? "selected" : null)">Kvalitet (bedst først)</option>
+                <option value="quality" selected="@(activeSort == "quality" ? "selected" : null)">Kvalitet</option>
                 <option value="recommended" selected="@(activeSort == "recommended" ? "selected" : null)">GoodBad anbefaler</option>
                 <option value="warnings" selected="@(activeSort == "warnings" ? "selected" : null)">Flest advarsler</option>
                 <option value="price_asc" selected="@(activeSort == "price_asc" ? "selected" : null)">Pris: lav → høj</option>
@@ -118,7 +118,7 @@
             <span>&middot; side @Model.Page af @Model.TotalPages</span>
         }
     </p>
-    <p class="small text-muted mb-0">Kvalitet = anmeldelsernes dom, vægtet så mange anmeldelser vejer tungere end få.</p>
+    <p class="small text-muted mb-0">🌿 Bæredygtighed = kvalitet + holdbarhed, reparation og miljø fra anmeldelserne.</p>
 </div>
 
 @if (isChart)
@@ -128,9 +128,9 @@
             <div class="card quadrant-card p-3">
                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                     <div>
-                        <h2 class="h5 mb-0">Kvalitet mod popularitet</h2>
+                        <h2 class="h5 mb-0" id="quad-title">Bæredygtighed mod popularitet</h2>
                         <p class="small text-muted mb-0">
-                            Hver prik er et produkt. Højere op = bedre kvalitet. Længere til højre = mere populært.
+                            Hver prik er et produkt. Højere op = mere bæredygtigt (holdbarhed og reparerbarhed). Længere til højre = mere populært.
                         </p>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2 small">
@@ -144,6 +144,7 @@
                         <label class="d-flex align-items-center gap-1 mb-0">
                             <span class="text-muted">Y:</span>
                             <select id="quad-y" class="form-select form-select-sm" aria-label="Vælg akse lodret">
+                                <option value="sustainability" selected>Bæredygtighed</option>
                                 <option value="quality">Kvalitet</option>
                                 <option value="price">Pris</option>
                             </select>
@@ -157,9 +158,9 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-3 small text-muted mt-2">
-                    <span><span class="legend-dot" style="background:#1a8f4c"></span> God kvalitet (60+)</span>
-                    <span><span class="legend-dot" style="background:#d9911a"></span> Middel (40–59)</span>
-                    <span><span class="legend-dot" style="background:#c0392b"></span> Dårlig kvalitet (&lt; 40)</span>
+                    <span><span class="legend-dot" style="background:#1a8f4c"></span> Bæredygtig (60+)</span>
+                    <span><span class="legend-dot" style="background:#d9911a"></span> Kan holde (40–59)</span>
+                    <span><span class="legend-dot" style="background:#c0392b"></span> Skrøbelig (&lt; 40)</span>
                     <span><span class="legend-dot legend-ring"></span> GoodBad anbefaler</span>
                     <span>Størrelse = antal anmeldelser</span>
                 </div>
@@ -211,13 +212,15 @@
                                             <span>&middot;</span>
                                         }
                                         <span>@point.ReviewCount @(point.ReviewCount == 1 ? "anmeldelse" : "anmeldelser")</span>
+                                        <span>&middot;</span>
+                                        <span>Kvalitet @point.Score.ToString("0")</span>
                                         @if (point.IsRecommended)
                                         {
                                             <span class="badge bg-success-subtle text-success-emphasis ms-1">Anbefalet</span>
                                         }
                                     </div>
                                 </div>
-                                <span class="badge rounded-pill @PillClass(point.Score)">@point.Score.ToString("0")</span>
+                                <span class="badge rounded-pill @point.SustainabilityCssClass" title="Bæredygtighed">🌿 @point.SustainabilityScore.ToString("0")</span>
                             </div>
                         }
                     </div>

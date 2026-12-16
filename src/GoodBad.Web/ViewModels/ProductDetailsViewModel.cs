@@ -1,4 +1,5 @@
 using GoodBad.Web.Models;
+using GoodBad.Web.Services;
 
 namespace GoodBad.Web.ViewModels;
 
@@ -42,6 +43,29 @@ public class ProductDetailsViewModel
     public double Score => (GoodCount + BadCount) == 0
         ? 0
         : Math.Round(100.0 * (GoodCount + 3) / (GoodCount + BadCount + 6), 1);
+
+    /// <summary>Holdbarhed, reparerbarhed og miljø talt fra anmeldelserne.</summary>
+    public SustainabilityBreakdown Sustainability { get; set; } = new(false, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 public record AspectTally(Aspect Aspect, int ReviewAspectCount, int AgreeCount);
+
+/// <summary>The sustainability parameter split into its three themes.</summary>
+public record SustainabilityBreakdown(
+    bool HasReviews,
+    double QualityScore,
+    int DurabilityPraise,
+    int DurabilityProblem,
+    int RepairPraise,
+    int RepairProblem,
+    int EnvironmentPraise,
+    int EnvironmentProblem,
+    int FixCount)
+{
+    public int TotalPraise => DurabilityPraise + RepairPraise + EnvironmentPraise;
+    public int TotalProblem => DurabilityProblem + RepairProblem + EnvironmentProblem;
+
+    public double? Score => SustainabilityScoring.Apply(QualityScore, HasReviews, TotalPraise, TotalProblem);
+    public string Label => SustainabilityScoring.Label(Score);
+    public string CssClass => SustainabilityScoring.CssClass(Score);
+}
