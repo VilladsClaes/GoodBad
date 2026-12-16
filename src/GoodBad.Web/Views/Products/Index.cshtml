@@ -1,11 +1,36 @@
 @model ProductBrowseViewModel
+@using System.Globalization
+@using System.Text.Json
 @{
-    ViewData["Title"] = "Produkter";
+    ViewData["Title"] = "Find produkter";
+    var isChart = Model.ViewMode == "kort";
+    var activeSort = string.IsNullOrEmpty(Model.Sort) ? "popular" : Model.Sort;
+
+    Dictionary<string, string> RouteFor(string? viewMode, int? page = null)
+    {
+        var route = new Dictionary<string, string>();
+        if (!string.IsNullOrWhiteSpace(Model.Query)) route["q"] = Model.Query!;
+        if (Model.CategoryId.HasValue) route["categoryId"] = Model.CategoryId.Value.ToString();
+        if (Model.BrandId.HasValue) route["brandId"] = Model.BrandId.Value.ToString();
+        if (Model.MinPrice.HasValue) route["minPrice"] = Model.MinPrice.Value.ToString(CultureInfo.InvariantCulture);
+        if (Model.MaxPrice.HasValue) route["maxPrice"] = Model.MaxPrice.Value.ToString(CultureInfo.InvariantCulture);
+        if (Model.RatedOnly) route["rated"] = "1";
+        if (!string.IsNullOrEmpty(Model.Sort)) route["sort"] = Model.Sort!;
+        if (!string.IsNullOrEmpty(viewMode)) route["view"] = viewMode;
+        if (page.HasValue && page.Value > 1) route["page"] = page.Value.ToString();
+        return route;
+    }
+
+    string PillClass(double score) => score >= 80 ? "score-great" : score >= 60 ? "score-ok" : score >= 40 ? "score-poor" : "score-bad";
+    var chartJson = JsonSerializer.Serialize(Model.ChartPoints, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+    var routeKort = RouteFor("kort");
+    var routeListe = RouteFor("liste");
 }
+
 <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
     <div>
-        <h1 class="h2 mb-0">Produkter</h1>
-        <p class="text-muted mb-0">@Model.Products.Count produkter vist.</p>
+        <h1 class="h2 mb-0">Find produkter</h1>
+        <p class="text-muted mb-0">Sortér og filtrér efter kategori, producent, kvalitet, pris og popularitet.</p>
     </div>
     @if (User.Identity?.IsAuthenticated == true)
     {
@@ -13,44 +38,272 @@
     }
 </div>
 
-<form method="get" class="row g-2 align-items-end mb-4">
-    <div class="col-md-5">
-        <label class="form-label small text-muted mb-1">Søg</label>
-        <input class="form-control" type="search" name="q" value="@Model.Query" placeholder="Produkt eller brand" />
+<form method="get" asp-action="Index" class="browse-filter card p-3 mb-3">
+    <input type="hidden" name="view" value="@Model.ViewMode" />
+    <div class="row g-2 align-items-end">
+        <div class="col-lg-3 col-md-6">
+            <label class="form-label small text-muted mb-1" for="filter-q">Søg</label>
+            <input class="form-control" id="filter-q" type="search" name="q" value="@Model.Query" placeholder="Produkt, model eller brand" />
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <label class="form-label small text-muted mb-1" for="filter-category">Kategori</label>
+            <select class="form-select" id="filter-category" name="categoryId">
+                <option value="">Alle kategorier</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id ? "selected" : null)">@category.Name</option>
+                    @foreach (var child in category.Children.OrderBy(c => c.Name))
+                    {
+                        <option value="@child.Id" selected="@(Model.CategoryId == child.Id ? "selected" : null)">&nbsp;&nbsp;— @child.Name</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4">
+            <label class="form-label small text-muted mb-1" for="filter-brand">Producent</label>
+            <select class="form-select" id="filter-brand" name="brandId">
+                <option value="">Alle producenter</option>
+                @foreach (var brand in Model.Brands)
+                {
+                    <option value="@brand.Id" selected="@(Model.BrandId == brand.Id ? "selected" : null)">@brand.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-1 col-md-4 col-6">
+            <label class="form-label small text-muted mb-1" for="filter-min">Pris fra</label>
+            <input class="form-control" id="filter-min" type="number" min="0" step="1" name="minPrice"
+                   value="@Model.MinPrice?.ToString(CultureInfo.InvariantCulture)" placeholder="kr." />
+        </div>
+        <div class="col-lg-1 col-md-4 col-6">
+            <label class="form-label small text-muted mb-1" for="filter-max">Pris til</label>
+            <input class="form-control" id="filter-max" type="number" min="0" step="1" name="maxPrice"
+                   value="@Model.MaxPrice?.ToString(CultureInfo.InvariantCulture)" placeholder="kr." />
+        </div>
+        <div class="col-lg-2 col-md-6">
+            <label class="form-label small text-muted mb-1" for="filter-sort">Sortér efter</label>
+            <select class="form-select" id="filter-sort" name="sort">
+                <option value="popular" selected="@(activeSort == "popular" ? "selected" : null)">Popularitet</option>
+                <option value="quality" selected="@(activeSort == "quality" ? "selected" : null)">Kvalitet (bedst først)</option>
+                <option value="recommended" selected="@(activeSort == "recommended" ? "selected" : null)">GoodBad anbefaler</option>
+                <option value="warnings" selected="@(activeSort == "warnings" ? "selected" : null)">Flest advarsler</option>
+                <option value="price_asc" selected="@(activeSort == "price_asc" ? "selected" : null)">Pris: lav → høj</option>
+                <option value="price_desc" selected="@(activeSort == "price_desc" ? "selected" : null)">Pris: høj → lav</option>
+                <option value="name" selected="@(activeSort == "name" ? "selected" : null)">Navn (A–Å)</option>
+                <option value="newest" selected="@(activeSort == "newest" ? "selected" : null)">Nyeste</option>
+            </select>
+        </div>
     </div>
-    <div class="col-md-4">
-        <label class="form-label small text-muted mb-1">Kategori</label>
-        <select class="form-select" name="categoryId">
-            <option value="">Alle kategorier</option>
-            @foreach (var category in Model.Categories)
-            {
-                <option value="@category.Id" selected="@(Model.CategoryId == category.Id ? "selected" : null)">@category.Name</option>
-            }
-        </select>
-    </div>
-    <div class="col-md-2">
-        <label class="form-label small text-muted mb-1">Sortér</label>
-        <select class="form-select" name="sort">
-            <option value="" selected="@(string.IsNullOrEmpty(Model.Sort) ? "selected" : null)">Mest anmeldt</option>
-            <option value="recommended" selected="@(Model.Sort == "recommended" ? "selected" : null)">Anbefalede</option>
-            <option value="warnings" selected="@(Model.Sort == "warnings" ? "selected" : null)">Advarsler</option>
-        </select>
-    </div>
-    <div class="col-md-1">
-        <button class="btn btn-primary w-100" type="submit">Vis</button>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="filter-rated" name="rated" value="1"
+                       checked="@(Model.RatedOnly ? "checked" : null)" />
+                <label class="form-check-label small" for="filter-rated">Kun produkter med anmeldelser</label>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">Vis</button>
+            <a class="btn btn-link btn-sm text-muted" asp-action="Index">Nulstil</a>
+        </div>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Visning">
+            <a class="btn @(isChart ? "btn-dark" : "btn-outline-dark")" asp-action="Index" asp-all-route-data="routeKort">Kvadrantkort</a>
+            <a class="btn @(!isChart ? "btn-dark" : "btn-outline-dark")" asp-action="Index" asp-all-route-data="routeListe">Liste</a>
+        </div>
     </div>
 </form>
 
-@if (Model.Products.Any())
-{
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
-        @foreach (var card in Model.Products)
+<div class="d-flex flex-wrap justify-content-between align-items-baseline mb-3">
+    <p class="text-muted mb-0">
+        <strong>@Model.TotalCount</strong> @(Model.TotalCount == 1 ? "produkt" : "produkter") matcher
+        @if (!isChart && Model.TotalPages > 1)
         {
-            <partial name="_ProductCard" model="card" />
+            <span>&middot; side @Model.Page af @Model.TotalPages</span>
         }
+    </p>
+    <p class="small text-muted mb-0">Kvalitet = anmeldelsernes dom, vægtet så mange anmeldelser vejer tungere end få.</p>
+</div>
+
+@if (isChart)
+{
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card quadrant-card p-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h2 class="h5 mb-0">Kvalitet mod popularitet</h2>
+                        <p class="small text-muted mb-0">
+                            Hver prik er et produkt. Højere op = bedre kvalitet. Længere til højre = mere populært.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 small">
+                        <label class="d-flex align-items-center gap-1 mb-0">
+                            <span class="text-muted">X:</span>
+                            <select id="quad-x" class="form-select form-select-sm" aria-label="Vælg akse vandret">
+                                <option value="popularity">Popularitet</option>
+                                <option value="price">Pris</option>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1 mb-0">
+                            <span class="text-muted">Y:</span>
+                            <select id="quad-y" class="form-select form-select-sm" aria-label="Vælg akse lodret">
+                                <option value="quality">Kvalitet</option>
+                                <option value="price">Pris</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="quadrant-chart" class="quadrant-chart"></div>
+                <div id="quadrant-empty" class="text-muted small text-center py-5" hidden>
+                    Ingen produkter med anmeldelser i dette udsnit endnu.
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 small text-muted mt-2">
+                    <span><span class="legend-dot" style="background:#1a8f4c"></span> God kvalitet (60+)</span>
+                    <span><span class="legend-dot" style="background:#d9911a"></span> Middel (40–59)</span>
+                    <span><span class="legend-dot" style="background:#c0392b"></span> Dårlig kvalitet (&lt; 40)</span>
+                    <span><span class="legend-dot legend-ring"></span> GoodBad anbefaler</span>
+                    <span>Størrelse = antal anmeldelser</span>
+                </div>
+            </div>
+
+            @if (Model.UnscoredCount > 0)
+            {
+                <p class="small text-muted mt-2">
+                    Kortet viser kun produkter med mindst én anmeldelse, fordi kvalitet ellers ikke kan beregnes.
+                    @Model.UnscoredCount @(Model.UnscoredCount == 1 ? "produkt mangler" : "produkter mangler") anmeldelser &ndash;
+                    <a asp-action="Index" asp-all-route-data="routeListe">se dem i listen</a>.
+                </p>
+            }
+            @if (Model.ChartPoints.Count < Model.ChartTotal)
+            {
+                <p class="small text-muted mt-2">
+                    Viser @Model.ChartPoints.Count af @Model.ChartTotal anmeldte produkter. Brug filtrene for at indsnævre.
+                </p>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card quadrant-list p-3 h-100">
+                <h2 class="h6 mb-1">Produkter i kortet <span class="text-muted fw-normal">(@Model.ChartPoints.Count)</span></h2>
+                <p class="small text-muted mb-2">Samme rækkefølge som valgt sortering.</p>
+                @if (Model.ChartPoints.Any())
+                {
+                    <div class="quadrant-rows">
+                        @for (var i = 0; i < Model.ChartPoints.Count; i++)
+                        {
+                            var point = Model.ChartPoints[i];
+                            <div class="quadrant-row">
+                                <span class="quadrant-rank">@(i + 1)</span>
+                                <div class="flex-grow-1 min-w-0">
+                                    <a class="fw-semibold text-decoration-none text-dark d-block text-truncate"
+                                       asp-controller="Products" asp-action="Details" asp-route-slug="@point.Slug">@point.Name</a>
+                                    <div class="small text-muted text-truncate">
+                                        @if (!string.IsNullOrEmpty(point.BrandName))
+                                        {
+                                            <span>@point.BrandName</span>
+                                            <span>&middot;</span>
+                                        }
+                                        <span>@point.CategoryName</span>
+                                    </div>
+                                    <div class="small text-muted">
+                                        @if (!string.IsNullOrEmpty(point.PriceText))
+                                        {
+                                            <span>@point.PriceText</span>
+                                            <span>&middot;</span>
+                                        }
+                                        <span>@point.ReviewCount @(point.ReviewCount == 1 ? "anmeldelse" : "anmeldelser")</span>
+                                        @if (point.IsRecommended)
+                                        {
+                                            <span class="badge bg-success-subtle text-success-emphasis ms-1">Anbefalet</span>
+                                        }
+                                    </div>
+                                </div>
+                                <span class="badge rounded-pill @PillClass(point.Score)">@point.Score.ToString("0")</span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">Ingen anmeldte produkter matcher filtrene.</p>
+                }
+            </div>
+        </div>
     </div>
+
+    <script id="quadrant-data" type="application/json">@Html.Raw(chartJson)</script>
 }
 else
 {
-    <p class="text-muted">Ingen produkter matcher. Prøv en anden søgning, eller tilføj produktet selv.</p>
+    @if (Model.Products.Any())
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            @foreach (var card in Model.Products)
+            {
+                <partial name="_ProductCard" model="card" />
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">Ingen produkter matcher. Prøv en anden søgning eller løsere filtre, eller tilføj produktet selv.</p>
+    }
+
+    @if (Model.TotalPages > 1)
+    {
+        var first = Math.Max(1, Model.Page - 2);
+        var last = Math.Min(Model.TotalPages, Model.Page + 2);
+        var routePrev = RouteFor("liste", Math.Max(1, Model.Page - 1));
+        var routeNext = RouteFor("liste", Math.Min(Model.TotalPages, Model.Page + 1));
+        var routeFirst = RouteFor("liste", 1);
+        var routeLast = RouteFor("liste", Model.TotalPages);
+        <nav class="mt-4" aria-label="Sider">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-all-route-data="routePrev">Forrige</a>
+                </li>
+                @if (first > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="routeFirst">1</a>
+                    </li>
+                    @if (first > 2)
+                    {
+                        <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                    }
+                }
+                @for (var i = first; i <= last; i++)
+                {
+                    var pageRoute = RouteFor("liste", i);
+                    <li class="page-item @(i == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="pageRoute">@i</a>
+                    </li>
+                }
+                @if (last < Model.TotalPages)
+                {
+                    @if (last < Model.TotalPages - 1)
+                    {
+                        <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                    }
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="routeLast">@Model.TotalPages</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-all-route-data="routeNext">Næste</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
+
+@section Scripts {
+    @if (isChart)
+    {
+        <script src="~/js/quadrant.js" asp-append-version="true"></script>
+    }
+    <script>
+        document.querySelectorAll('.browse-filter select, .browse-filter input[type=checkbox]').forEach(function (el) {
+            el.addEventListener('change', function () { el.form.submit(); });
+        });
+    </script>
 }

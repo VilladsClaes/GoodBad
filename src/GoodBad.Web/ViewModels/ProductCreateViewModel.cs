@@ -21,6 +21,10 @@ public class ProductCreateViewModel
     [Display(Name = "Modelnummer")]
     public string? ModelNumber { get; set; }
 
+    [Range(0, 9999999)]
+    [Display(Name = "Pris (kr.)")]
+    public decimal? PriceDkk { get; set; }
+
     [MaxLength(600)]
     [Display(Name = "Billede-URL")]
     public string? ImageUrl { get; set; }

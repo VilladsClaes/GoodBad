@@ -19,7 +19,11 @@ public static class CatalogQueries
             p.Category.Name,
             p.Category.Slug,
             p.IsRecommended,
-            p.Reviews.Count,
-            p.Reviews.Count(r => r.Verdict == Verdict.Good),
-            p.Reviews.Count(r => r.Verdict == Verdict.Bad)));
+            p.Reviews.Count(r => !r.IsHidden),
+            p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Good),
+            p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Bad),
+            p.PriceDkk,
+            p.Reviews.Count(r => !r.IsHidden)
+                + p.Reviews.SelectMany(r => r.Votes).Count()
+                + p.ListItems.Count(i => !i.ProductList.IsHidden)));
 }

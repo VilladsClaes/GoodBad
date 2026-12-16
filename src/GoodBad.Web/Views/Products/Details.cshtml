@@ -53,6 +53,14 @@
                 {
                     <div class="small text-muted mt-3">Model: @p.ModelNumber</div>
                 }
+                @if (p.PriceDkk is decimal priceDkk)
+                {
+                    var da = new System.Globalization.CultureInfo("da-DK");
+                    var priceText = priceDkk == decimal.Truncate(priceDkk)
+                        ? priceDkk.ToString("N0", da) + " kr."
+                        : priceDkk.ToString("N2", da) + " kr.";
+                    <div class="small text-muted mt-1">Pris: @priceText</div>
+                }
             </div>
         </div>
 
@@ -79,9 +87,16 @@
     <div class="col-md-8">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
             <h1 class="h2 mb-0">@p.Name</h1>
-            <span class="badge rounded-pill fs-6 @(Model.Score >= 80 ? "score-great" : Model.Score >= 60 ? "score-ok" : Model.Score >= 40 ? "score-poor" : "score-bad")">
-                @Model.Score.ToString("0") / 100
-            </span>
+            @if (total == 0)
+            {
+                <span class="badge rounded-pill fs-6 score-none">Ikke vurderet</span>
+            }
+            else
+            {
+                <span class="badge rounded-pill fs-6 @(Model.Score >= 80 ? "score-great" : Model.Score >= 60 ? "score-ok" : Model.Score >= 40 ? "score-poor" : "score-bad")">
+                    @Model.Score.ToString("0") / 100
+                </span>
+            }
         </div>
 
         <div class="mt-2 mb-3">

@@ -48,6 +48,12 @@
             </div>
 
             <div class="mb-3">
+                <label asp-for="PriceDkk" class="form-label"></label>
+                <input asp-for="PriceDkk" class="form-control" type="number" step="0.01" min="0" />
+                <span asp-validation-for="PriceDkk" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
                 <partial name="_ImagePicker" model="@(new ImagePickerModel
                 {
                     FileField = "ImageFile",

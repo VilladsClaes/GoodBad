@@ -127,6 +127,7 @@ public static class TaenkProductsImport
                 Slug = Truncate(slug, 180),
                 Description = BuildDescription(entry),
                 ModelNumber = entry.Model.Length > 0 ? Truncate(entry.Model, 80) : null,
+                PriceDkk = ParsePrice(entry.Price),
                 Category = category,
                 Brand = brand,
                 CreatedAt = DateTime.UtcNow
@@ -147,8 +148,63 @@ public static class TaenkProductsImport
             await db.SaveChangesAsync();
         }
 
+        await BackfillPricesAsync(db, entries);
+
         return added;
     }
+
+    /// <summary>
+    /// Fills in the price for products that were imported before the price was
+    /// stored. Runs once; after that only a handful of rows have no price.
+    /// </summary>
+    private static async Task BackfillPricesAsync(AppDbContext db, IReadOnlyList<Entry> entries)
+    {
+        var pricesBySlug = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            var slug = SlugHelper.Slugify(BuildName(entry));
+            if (slug.Length == 0 || pricesBySlug.ContainsKey(slug))
+            {
+                continue;
+            }
+
+            if (ParsePrice(entry.Price) is decimal price)
+            {
+                pricesBySlug[slug] = price;
+            }
+        }
+
+        if (pricesBySlug.Count == 0)
+        {
+            return;
+        }
+
+        var missing = await db.Products.Where(p => p.PriceDkk == null).ToListAsync();
+        var updated = 0;
+        foreach (var product in missing)
+        {
+            if (pricesBySlug.TryGetValue(product.Slug, out var price))
+            {
+                product.PriceDkk = price;
+                updated++;
+                if (updated % 500 == 0)
+                {
+                    await db.SaveChangesAsync();
+                }
+            }
+        }
+
+        if (updated % 500 != 0)
+        {
+            await db.SaveChangesAsync();
+        }
+    }
+
+    /// <summary>The harvested price is a whole number of kroner; empty when Tænk gives none.</summary>
+    public static decimal? ParsePrice(string value)
+        => int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var price) && price > 0
+            ? price
+            : null;
 
     private static string BuildName(Entry entry)
     {
@@ -166,7 +222,7 @@ public static class TaenkProductsImport
         }
 
         text.Append(". ");
-        if (entry.Price.Length > 0 && int.TryParse(entry.Price, NumberStyles.Integer, CultureInfo.InvariantCulture, out var price))
+        if (ParsePrice(entry.Price) is decimal price)
         {
             text.Append("Pris i testen: ").Append(price.ToString("N0", new CultureInfo("da-DK"))).Append(" kr. ");
         }

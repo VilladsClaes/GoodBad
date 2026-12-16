@@ -393,6 +393,10 @@ namespace GoodBad.Web.Data.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("varchar(160)");
 
+                    b.Property<decimal?>("PriceDkk")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(180)

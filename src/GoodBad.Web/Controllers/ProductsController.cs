@@ -22,8 +22,18 @@ public class ProductsController : Controller
         _images = images;
     }
 
-    public async Task<IActionResult> Index(string? q, int? categoryId, string? sort)
+    public async Task<IActionResult> Index(
+        string? q, int? categoryId, int? brandId, decimal? minPrice, decimal? maxPrice,
+        string? rated, string? sort, string? view, int page = 1)
     {
+        const int pageSize = 48;
+        const int chartLimit = 300;
+        var ratedOnly = rated == "1" || string.Equals(rated, "true", StringComparison.OrdinalIgnoreCase);
+        var requestedView = string.IsNullOrEmpty(view)
+            ? (!string.IsNullOrWhiteSpace(q) ? "liste" : "kort")
+            : view;
+        var viewMode = string.Equals(requestedView, "liste", StringComparison.OrdinalIgnoreCase) ? "liste" : "kort";
+
         var query = _db.Products.Where(p => !p.IsHidden);
 
         if (!string.IsNullOrWhiteSpace(q))
@@ -31,6 +41,7 @@ public class ProductsController : Controller
             query = query.Where(p =>
                 p.Name.Contains(q) ||
                 (p.Brand != null && p.Brand.Name.Contains(q)) ||
+                (p.ModelNumber != null && p.ModelNumber.Contains(q)) ||
                 (p.Description != null && p.Description.Contains(q)));
         }
 
@@ -44,24 +55,114 @@ public class ProductsController : Controller
             query = query.Where(p => ids.Contains(p.CategoryId));
         }
 
-        query = sort switch
+        if (brandId.HasValue)
         {
-            "warnings" => query.OrderByDescending(p => p.Reviews.Count(r => r.Verdict == Verdict.Bad)),
-            "recommended" => query.OrderByDescending(p => p.IsRecommended).ThenByDescending(p => p.Reviews.Count),
-            _ => query.OrderByDescending(p => p.Reviews.Count)
-        };
+            query = query.Where(p => p.BrandId == brandId);
+        }
+
+        if (minPrice.HasValue)
+        {
+            var min = minPrice.Value;
+            query = query.Where(p => p.PriceDkk != null && p.PriceDkk >= min);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            var max = maxPrice.Value;
+            query = query.Where(p => p.PriceDkk != null && p.PriceDkk <= max);
+        }
+
+        if (ratedOnly)
+        {
+            query = query.Where(p => p.Reviews.Any(r => !r.IsHidden));
+        }
+
+        var totalCount = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
+        var products = await ApplySort(query, sort)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToCards()
+            .ToListAsync();
+
+        // The quadrant chart needs a quality score, which only reviewed products have.
+        var reviewedQuery = query.Where(p => p.Reviews.Any(r => !r.IsHidden));
+        var chartTotal = ratedOnly ? totalCount : await reviewedQuery.CountAsync();
+        var chartCards = await ApplySort(reviewedQuery, sort)
+            .Take(chartLimit)
+            .ToCards()
+            .ToListAsync();
 
         var model = new ProductBrowseViewModel
         {
-            Products = await query.Take(120).ToCards().ToListAsync(),
+            Products = products,
+            ChartPoints = chartCards.Select(c => new QuadrantPoint(
+                c.Id, c.Name, c.Slug, c.BrandName, c.CategoryName, c.PriceDkk,
+                c.Score, c.Popularity, c.ReviewCount, c.IsRecommended, c.ImageUrl)).ToList(),
             Query = q,
             CategoryId = categoryId,
+            BrandId = brandId,
+            MinPrice = minPrice,
+            MaxPrice = maxPrice,
+            RatedOnly = ratedOnly,
             Sort = sort,
-            Categories = await _db.Categories.Where(c => c.ParentId == null).OrderBy(c => c.SortOrder).ToListAsync()
+            ViewMode = viewMode,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages,
+            ChartTotal = chartTotal,
+            UnscoredCount = Math.Max(0, totalCount - chartTotal),
+            Categories = await _db.Categories
+                .Include(c => c.Children)
+                .Where(c => c.ParentId == null)
+                .OrderBy(c => c.SortOrder)
+                .ToListAsync(),
+            Brands = await _db.Brands
+                .Where(b => b.Products.Any(p => !p.IsHidden))
+                .OrderBy(b => b.Name)
+                .ToListAsync()
         };
 
         return View(model);
     }
+
+    private static IOrderedQueryable<Product> ApplySort(IQueryable<Product> query, string? sort) => sort switch
+    {
+        // Bayesian quality score, same weighting as ProductCard.Score.
+        "quality" => query
+            .OrderByDescending(p => (p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Good) + 3.0) /
+                                     (p.Reviews.Count(r => !r.IsHidden) + 6.0))
+            .ThenByDescending(p => p.Reviews.Count(r => !r.IsHidden))
+            .ThenBy(p => p.Name),
+        "warnings" => query
+            .OrderByDescending(p => p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Bad))
+            .ThenByDescending(p => p.Reviews.Count(r => !r.IsHidden))
+            .ThenBy(p => p.Name),
+        "recommended" => query
+            .OrderByDescending(p => p.IsRecommended)
+            .ThenByDescending(p => p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Good))
+            .ThenBy(p => p.Name),
+        "price_asc" => query
+            .OrderBy(p => p.PriceDkk == null)
+            .ThenBy(p => p.PriceDkk)
+            .ThenBy(p => p.Name),
+        "price_desc" => query
+            .OrderBy(p => p.PriceDkk == null)
+            .ThenByDescending(p => p.PriceDkk)
+            .ThenBy(p => p.Name),
+        "name" => query.OrderBy(p => p.Name),
+        "newest" => query.OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Name),
+        // Default: most reviewed, then most supported by list memberships and votes.
+        _ => query
+            .OrderByDescending(p => p.Reviews.Count(r => !r.IsHidden)
+                + p.Reviews.SelectMany(r => r.Votes).Count()
+                + p.ListItems.Count(i => !i.ProductList.IsHidden))
+            .ThenByDescending(p => p.Reviews.Count(r => !r.IsHidden && r.Verdict == Verdict.Good))
+            .ThenBy(p => p.Name)
+    };
 
     public async Task<IActionResult> Details(string slug)
     {
@@ -220,6 +321,7 @@ public class ProductsController : Controller
             Description = model.Description,
             ImageUrl = uploadedImageUrl ?? model.ImageUrl,
             ModelNumber = model.ModelNumber,
+            PriceDkk = model.PriceDkk,
             CategoryId = model.CategoryId,
             BrandId = model.BrandId,
             CreatedByUserId = _userManager.GetUserId(User),

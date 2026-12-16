@@ -115,6 +115,10 @@ public class ProductEditViewModel
     [Display(Name = "Modelnummer")]
     public string? ModelNumber { get; set; }
 
+    [Range(0, 9999999)]
+    [Display(Name = "Pris (kr.)")]
+    public decimal? PriceDkk { get; set; }
+
     [MaxLength(4000)]
     [Display(Name = "Beskrivelse")]
     public string? Description { get; set; }

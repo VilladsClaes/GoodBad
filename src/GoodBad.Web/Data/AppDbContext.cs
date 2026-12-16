@@ -47,6 +47,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<Brand>().HasIndex(b => b.Slug).IsUnique();
         builder.Entity<Product>().HasIndex(p => p.Slug).IsUnique();
+        builder.Entity<Product>().Property(p => p.PriceDkk).HasPrecision(10, 2);
         builder.Entity<Aspect>().HasIndex(a => a.Slug).IsUnique();
         builder.Entity<ProductList>().HasIndex(l => l.Slug).IsUnique();
 

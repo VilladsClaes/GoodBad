@@ -22,6 +22,9 @@ public class Product
     [MaxLength(80)]
     public string? ModelNumber { get; set; }
 
+    /// <summary>Price in Danish kroner, when known (from a receipt or a Tænk test).</summary>
+    public decimal? PriceDkk { get; set; }
+
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
 

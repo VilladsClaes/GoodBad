@@ -12,6 +12,7 @@
     </p>
     <div class="d-flex flex-wrap gap-3 mt-4">
         <a asp-controller="Products" asp-action="Index" class="btn btn-success btn-lg">Se produkter</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-view="kort" class="btn btn-outline-light btn-lg">Åbn kvadrantkortet</a>
         @if (User.Identity?.IsAuthenticated == true)
         {
             <a asp-controller="Products" asp-action="Create" class="btn btn-outline-light btn-lg">Tilføj et produkt</a>

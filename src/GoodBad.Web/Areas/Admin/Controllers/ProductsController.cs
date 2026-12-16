@@ -75,6 +75,7 @@ public class ProductsController : Controller
             CategoryId = product.CategoryId,
             BrandId = product.BrandId,
             ModelNumber = product.ModelNumber,
+            PriceDkk = product.PriceDkk,
             Description = product.Description,
             ImageUrl = product.ImageUrl,
             IsRecommended = product.IsRecommended,
@@ -119,6 +120,7 @@ public class ProductsController : Controller
         product.CategoryId = model.CategoryId;
         product.BrandId = model.BrandId;
         product.ModelNumber = model.ModelNumber;
+        product.PriceDkk = model.PriceDkk;
         product.Description = model.Description;
         product.IsRecommended = model.IsRecommended;
         product.IsHidden = model.IsHidden;

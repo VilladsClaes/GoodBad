@@ -21,7 +21,8 @@ public static class PurchasedProductsImport
         string CategorySlug,
         string? ModelNumber,
         string? ImageUrl,
-        string Description);
+        string Description,
+        decimal? PriceDkk = null);
 
     public static readonly Entry[] Entries =
     {
@@ -29,7 +30,8 @@ public static class PurchasedProductsImport
             "910-007562", "/images/products/logitech-mx-master-4-graphite.jpg",
             "Trådløs ergonomisk mus med 8K DPI-sensor, MagSpeed-hjul, Actions Ring og op til 70 dages batteri. " +
             "Købt 1. marts 2026 hos Logitech.dk: ordre #DK00053777, 999,00 kr. " +
-            "Kilde i OneNote: siden \"Computermus MX Master 4\" i sektionen \"Indbo Kvitteringer køb produkter ting\"."),
+            "Kilde i OneNote: siden \"Computermus MX Master 4\" i sektionen \"Indbo Kvitteringer køb produkter ting\".",
+            999m),
 
         new("Logitech MX transporttaske (grå/sort)", "logitech-mx-transporttaske", "Logitech", "tasker-rygsaekke",
             null, null,
@@ -41,13 +43,15 @@ public static class PurchasedProductsImport
             "Stavblender med 1000 W, 12 hastigheder, turbo og QuattroBlade Pro i rustfrit stål. " +
             "Købt 11. maj 2022 hos happii.dk for 920,00 kr. på faktura 11832566. " +
             "Sendt retur i april 2023, fordi stavkoblingen blev løs (plastikkoblingen kunne ikke holde). " +
-            "Kilde i OneNote: siden \"Stavblender\" i \"Hjemmet Saralystparken Regnskab Husholdning\"."),
+            "Kilde i OneNote: siden \"Stavblender\" i \"Hjemmet Saralystparken Regnskab Husholdning\".",
+            920m),
 
         new("GP CR2032 knapcellebatteri", "gp-cr2032-knapcellebatteri", "GP", "kabler-opladere-batterier",
             "CR2032", "/images/products/gp-cr2032-knapcellebatteri.jpg",
             "Lithium-knapcelle, 3 V, til fjernbetjeninger, ure, sensorer og små apparater. " +
             "Købt 11. maj 2022 hos happii.dk (49,60 kr.) på faktura 11832566. " +
-            "Kilde i OneNote: faktura 11832566 på siden \"Stavblender\"."),
+            "Kilde i OneNote: faktura 11832566 på siden \"Stavblender\".",
+            49.60m),
 
         new("GP CR2016 knapcellebatteri", "gp-cr2016-knapcellebatteri", "GP", "kabler-opladere-batterier",
             "CR2016", null,
@@ -57,7 +61,8 @@ public static class PurchasedProductsImport
         new("NOBO overheadfilm A4 til inkjet", "nobo-overheadfilm-a4-inkjet", "NOBO", "papir-notesboeger",
             null, null,
             "A4-overheadfilm til inkjetprinter, stribe kort. Købt 11. maj 2022 hos happii.dk for 40,80 kr. " +
-            "på faktura 11832566. Kilde i OneNote: faktura 11832566 på siden \"Stavblender\"."),
+            "på faktura 11832566. Kilde i OneNote: faktura 11832566 på siden \"Stavblender\".",
+            40.80m),
 
         new("Kliktæller (optællingsknap)", "kliktaeller-optaellingsknap", null, "skoleudstyr-tasker",
             null, "/images/products/kliktaeller-optaellingsknap.jpg",
@@ -155,6 +160,7 @@ public static class PurchasedProductsImport
                 Slug = entry.Slug,
                 Description = entry.Description,
                 ModelNumber = entry.ModelNumber,
+                PriceDkk = entry.PriceDkk,
                 ImageUrl = entry.ImageUrl,
                 Category = category,
                 Brand = brand,
@@ -170,6 +176,34 @@ public static class PurchasedProductsImport
             await db.SaveChangesAsync();
         }
 
+        await BackfillPricesAsync(db);
+
         return added;
+    }
+
+    /// <summary>Adds the price to products that were imported before the price was stored.</summary>
+    private static async Task BackfillPricesAsync(AppDbContext db)
+    {
+        var prices = Entries
+            .Where(e => e.PriceDkk is not null)
+            .ToDictionary(e => e.Slug, e => e.PriceDkk!.Value, StringComparer.OrdinalIgnoreCase);
+        if (prices.Count == 0)
+        {
+            return;
+        }
+
+        var slugs = prices.Keys.ToList();
+        var existing = await db.Products.Where(p => p.PriceDkk == null && slugs.Contains(p.Slug)).ToListAsync();
+        if (existing.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var product in existing)
+        {
+            product.PriceDkk = prices[product.Slug];
+        }
+
+        await db.SaveChangesAsync();
     }
 }

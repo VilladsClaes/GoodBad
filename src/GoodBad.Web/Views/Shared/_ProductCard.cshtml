@@ -11,7 +11,14 @@
             <div class="d-flex justify-content-between align-items-start mb-1">
                 <a class="card-title h6 mb-0 text-decoration-none text-dark fw-semibold"
                    asp-controller="Products" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Name</a>
-                <span class="badge rounded-pill @Model.ScoreCssClass">@Model.Score.ToString("0")</span>
+                @if (Model.ReviewCount == 0)
+                {
+                    <span class="badge rounded-pill score-none">Ikke vurderet</span>
+                }
+                else
+                {
+                    <span class="badge rounded-pill @Model.ScoreCssClass">@Model.Score.ToString("0")</span>
+                }
             </div>
             <div class="small text-muted mb-2">
                 @if (!string.IsNullOrEmpty(Model.BrandName))
@@ -20,6 +27,11 @@
                     <span>&middot;</span>
                 }
                 <a class="text-muted" asp-controller="Categories" asp-action="Details" asp-route-slug="@Model.CategorySlug">@Model.CategoryName</a>
+                @if (!string.IsNullOrEmpty(Model.PriceText))
+                {
+                    <span>&middot;</span>
+                    <span>@Model.PriceText</span>
+                }
             </div>
             <div class="mt-auto small">
                 @if (Model.ReviewCount == 0)

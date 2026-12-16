@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace GoodBad.Web.ViewModels;
 
 /// <summary>
@@ -18,7 +20,9 @@ public record ProductCard(
     bool IsRecommended,
     int ReviewCount,
     int GoodCount,
-    int BadCount)
+    int BadCount,
+    decimal? PriceDkk,
+    int Popularity)
 {
     /// <summary>
     /// Bayesian ("true") score from 0-100. A product with a few good reviews is
@@ -38,4 +42,32 @@ public record ProductCard(
         >= 40 => "score-poor",
         _ => "score-bad"
     };
+
+    /// <summary>Price formatted for Danish readers, or null when the price is unknown.</summary>
+    public string? PriceText => PriceDkk is decimal price
+        ? price == decimal.Truncate(price)
+            ? price.ToString("N0", new CultureInfo("da-DK")) + " kr."
+            : price.ToString("N2", new CultureInfo("da-DK")) + " kr."
+        : null;
+}
+
+/// <summary>One product in the quality/popularity quadrant chart.</summary>
+public record QuadrantPoint(
+    int Id,
+    string Name,
+    string Slug,
+    string? BrandName,
+    string CategoryName,
+    decimal? PriceDkk,
+    double Score,
+    int Popularity,
+    int ReviewCount,
+    bool IsRecommended,
+    string? ImageUrl)
+{
+    public string? PriceText => PriceDkk is decimal price
+        ? price == decimal.Truncate(price)
+            ? price.ToString("N0", new CultureInfo("da-DK")) + " kr."
+            : price.ToString("N2", new CultureInfo("da-DK")) + " kr."
+        : null;
 }
